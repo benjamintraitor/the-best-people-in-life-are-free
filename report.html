@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A letter-shaped learning report on building a bilingual Taylor Swift lyric corpus." />
+  <title>Report — The Best People in Life Are Free</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --desk: #ded8ce;
+      --desk-deep: #c9c0b3;
+      --paper: #fffdf7;
+      --paper-soft: #fbf7ee;
+      --ink: #18191c;
+      --pencil: #5e5a54;
+      --line: rgba(57, 53, 47, .17);
+      --blue: #183e63;
+      --blue-soft: #e7edf2;
+      --ochre: #b47725;
+      --rose: #a84e4d;
+      --teal: #39776f;
+      --violet: #68578f;
+      --hand: "Caveat", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+      --kaiti: "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", "STKaiti", "BiauKai", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,.4), transparent 32rem),
+        radial-gradient(circle at 90% 35%, rgba(168,78,77,.08), transparent 34rem),
+        linear-gradient(135deg, var(--desk), #ece7dd 52%, var(--desk-deep));
+      font-family: var(--sans);
+      line-height: 1.7;
+    }
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: .23;
+      background-image:
+        repeating-linear-gradient(92deg, transparent 0 19px, rgba(74,68,59,.05) 20px),
+        repeating-linear-gradient(3deg, transparent 0 27px, rgba(255,255,255,.35) 28px);
+      content: "";
+      pointer-events: none;
+    }
+    a { color: inherit; }
+    button { font: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      min-height: 56px;
+      padding: 9px 20px;
+      border-bottom: 1px solid rgba(255,255,255,.35);
+      background: rgba(239, 235, 227, .98);
+      box-shadow: 0 4px 22px rgba(65, 57, 48, .05);
+      pointer-events: auto;
+    }
+    .nav-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 10px;
+    }
+    .nav-center a {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      line-height: 1.2;
+      padding: 6px 10px;
+      border-radius: 7px;
+      color: var(--pencil);
+      font-size: 13px;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+      touch-action: manipulation;
+    }
+    .nav-center a::after {
+      position: absolute;
+      z-index: 2;
+      inset: -10px -6px -18px;
+      content: "";
+      pointer-events: auto;
+    }
+    .nav-center a:hover,
+    .nav-center a.active {
+      color: var(--blue);
+      background: rgba(24, 62, 99, .09);
+      font-weight: 650;
+    }
+    .tools {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 3px;
+      border: 1px solid rgba(84, 77, 67, .18);
+      border-radius: 999px;
+      background: rgba(255,255,255,.46);
+    }
+    .tools button {
+      min-width: 47px;
+      padding: 5px 10px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--pencil);
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .tools button.active {
+      background: var(--blue);
+      color: #fff;
+      font-weight: 650;
+    }
+    .tools .print {
+      min-width: auto;
+      padding-inline: 12px;
+      border-left: 1px solid var(--line);
+      border-radius: 0 999px 999px 0;
+    }
+
+    .letter-wrap {
+      width: min(1080px, calc(100% - 38px));
+      margin: 34px auto 76px;
+    }
+    .letter {
+      position: relative;
+      overflow: hidden;
+      padding: 68px clamp(42px, 8.5vw, 118px) 76px;
+      border: 1px solid rgba(87, 79, 68, .17);
+      background:
+        radial-gradient(circle at 10% 3%, rgba(205,184,146,.12), transparent 22rem),
+        radial-gradient(circle at 92% 24%, rgba(167,87,85,.04), transparent 23rem),
+        var(--paper);
+      box-shadow:
+        0 1px 1px rgba(40,35,29,.12),
+        0 28px 80px rgba(53,46,37,.17);
+    }
+    .letter::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      opacity: .3;
+      background-image:
+        radial-gradient(rgba(73,65,54,.17) .45px, transparent .55px),
+        repeating-linear-gradient(0deg, transparent 0 35px, rgba(103,93,78,.025) 36px);
+      background-size: 5px 5px, 100% 36px;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+    .letter::after {
+      position: absolute;
+      inset: 17px;
+      border: 1px solid rgba(90, 79, 63, .07);
+      content: "";
+      pointer-events: none;
+    }
+    .letter-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .airmail {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 9px;
+      background: repeating-linear-gradient(125deg, var(--rose) 0 24px, #f5eee3 24px 41px, var(--blue) 41px 65px, #f5eee3 65px 82px);
+      opacity: .84;
+    }
+
+    .letter-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 126px;
+      gap: 30px;
+      align-items: start;
+      margin-bottom: 43px;
+    }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 13px;
+      color: var(--pencil);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      width: 27px;
+      height: 1px;
+      background: currentColor;
+      content: "";
+    }
+    .letter h1 {
+      max-width: 660px;
+      margin: 0;
+      font-family: var(--hand);
+      font-size: clamp(46px, 6vw, 70px);
+      font-weight: 600;
+      letter-spacing: -.035em;
+      line-height: .98;
+    }
+    .letter-meta {
+      margin: 17px 0 0;
+      color: var(--pencil);
+      font-family: var(--hand);
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    .stamp {
+      position: relative;
+      width: 118px;
+      height: 142px;
+      padding: 9px;
+      transform: rotate(2.3deg);
+      background:
+        radial-gradient(circle at 0 50%, var(--paper) 0 4px, transparent 4.5px) left / 9px 13px repeat-y,
+        radial-gradient(circle at 100% 50%, var(--paper) 0 4px, transparent 4.5px) right / 9px 13px repeat-y,
+        radial-gradient(circle at 50% 0, var(--paper) 0 4px, transparent 4.5px) top / 13px 9px repeat-x,
+        radial-gradient(circle at 50% 100%, var(--paper) 0 4px, transparent 4.5px) bottom / 13px 9px repeat-x,
+        #e9dfca;
+      filter: drop-shadow(0 3px 4px rgba(64,54,42,.13));
+    }
+    .stamp-inner {
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 13px 10px;
+      border: 2px solid var(--blue);
+      color: var(--blue);
+      text-align: center;
+    }
+    .stamp-inner b {
+      font-family: var(--hand);
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .stamp-inner span {
+      font-family: var(--sans);
+      font-size: 7px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+    .stamp::after {
+      position: absolute;
+      right: -41px;
+      bottom: 34px;
+      width: 86px;
+      height: 86px;
+      border: 2px solid rgba(65, 84, 108, .27);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px rgba(65,84,108,.22);
+      content: "HONG KONG\A 28 · XI · 26";
+      color: rgba(65,84,108,.38);
+      font-family: var(--sans);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      line-height: 1.5;
+      white-space: pre;
+      display: grid;
+      place-items: center;
+      transform: rotate(-9deg);
+      pointer-events: none;
+    }
+
+    .salutation {
+      margin: 0 0 18px;
+      font-family: var(--hand);
+      font-size: 31px;
+      font-weight: 600;
+    }
+    .lede {
+      margin: 0;
+      color: #2d2e31;
+      font-family: var(--hand);
+      font-size: clamp(25px, 3vw, 31px);
+      line-height: 1.45;
+    }
+    .lede::first-letter {
+      float: left;
+      margin: 8px 8px 0 0;
+      color: var(--blue);
+      font-size: 3.35em;
+      line-height: .72;
+    }
+
+    .corpus-note {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 40px 0 44px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .corpus-note div {
+      padding: 15px 12px 14px;
+      text-align: center;
+    }
+    .corpus-note div + div { border-left: 1px solid var(--line); }
+    .corpus-note strong {
+      display: block;
+      color: var(--blue);
+      font-family: var(--hand);
+      font-size: 29px;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .corpus-note span {
+      display: block;
+      margin-top: 6px;
+      color: var(--pencil);
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: .08em;
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+
+    .toc {
+      position: relative;
+      margin: 0 0 75px;
+      padding: 23px 25px 22px;
+      border: 1px solid var(--line);
+      background: rgba(251, 248, 239, .82);
+      transform: rotate(-.25deg);
+    }
+    .toc::before {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      width: 94px;
+      height: 20px;
+      background: rgba(210, 196, 167, .47);
+      content: "";
+      transform: translateX(-50%) rotate(1deg);
+    }
+    .toc-title {
+      margin: 0 0 12px;
+      color: var(--pencil);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .toc ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 28px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: toc;
+    }
+    .toc li { counter-increment: toc; }
+    .toc a {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      color: var(--ink);
+      font-family: var(--hand);
+      font-size: 20px;
+      text-decoration: none;
+    }
+    .toc a::before {
+      color: var(--ochre);
+      content: counter(toc, upper-roman) ".";
+      font-family: var(--sans);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+    .toc a:hover { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+    .report-section {
+      position: relative;
+      margin: 0 0 78px;
+      scroll-margin-top: 85px;
+    }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 15px;
+      margin: 0 0 21px;
+    }
+    .section-number {
+      flex: 0 0 auto;
+      color: var(--ochre);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .08em;
+    }
+    .section-heading h2 {
+      margin: 0;
+      color: var(--blue);
+      font-family: var(--hand);
+      font-size: clamp(36px, 4.2vw, 47px);
+      font-weight: 600;
+      letter-spacing: -.025em;
+      line-height: 1;
+    }
+    .report-section > p,
+    .report-section .prose p {
+      margin: 0 0 17px;
+      font-family: var(--hand);
+      font-size: clamp(23px, 2.45vw, 27px);
+      line-height: 1.55;
+    }
+    .report-section p:last-child { margin-bottom: 0; }
+    .report-section strong {
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: rgba(180,119,37,.35);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 3px;
+    }
+    .report-section em { color: var(--blue); font-style: italic; }
+    .report-section a {
+      color: var(--blue);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    .section-rule {
+      width: 72px;
+      height: 8px;
+      margin: 33px 0 54px;
+      border-top: 1px solid var(--line);
+      transform: rotate(-1.5deg);
+    }
+
+    .question-list {
+      display: grid;
+      gap: 14px;
+      margin: 24px 0 4px;
+      padding: 0;
+      list-style: none;
+      counter-reset: questions;
+    }
+    .question-list li {
+      display: grid;
+      grid-template-columns: 37px minmax(0, 1fr);
+      gap: 13px;
+      align-items: start;
+      counter-increment: questions;
+      font-family: var(--hand);
+      font-size: clamp(23px, 2.45vw, 27px);
+      line-height: 1.45;
+    }
+    .question-list li::before {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(24,62,99,.28);
+      border-radius: 50%;
+      color: var(--blue);
+      content: counter(questions);
+      font-family: var(--sans);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .hand-list {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0 20px;
+      padding: 0;
+      list-style: none;
+    }
+    .hand-list li {
+      position: relative;
+      padding-left: 25px;
+      font-family: var(--hand);
+      font-size: clamp(22px, 2.35vw, 26px);
+      line-height: 1.45;
+    }
+    .hand-list li::before {
+      position: absolute;
+      left: 2px;
+      top: 9px;
+      width: 8px;
+      height: 8px;
+      border: 1px solid var(--ochre);
+      border-radius: 50%;
+      background: rgba(180,119,37,.08);
+      content: "";
+    }
+    .method-note {
+      float: right;
+      width: 205px;
+      margin: 3px -12px 22px 28px;
+      padding: 22px 18px 17px;
+      transform: rotate(1.2deg);
+      background: #f4e8b5;
+      box-shadow: 0 5px 15px rgba(87,73,47,.12);
+      color: #494237;
+      font-family: var(--hand);
+      font-size: 20px;
+      line-height: 1.35;
+    }
+    .method-note::before {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 70px;
+      height: 18px;
+      background: rgba(255,255,255,.4);
+      content: "";
+      transform: translateX(-50%) rotate(-2deg);
+    }
+    .method-note b {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ochre);
+      font-family: var(--sans);
+      font-size: 8px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .data-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 16px;
+      margin: 23px 0;
+      padding: 13px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      color: var(--pencil);
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: .04em;
+    }
+    .data-strip b {
+      color: var(--blue);
+      font-family: var(--hand);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .figure-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 19px;
+      margin: 29px 0 35px;
+    }
+    .figure-card {
+      position: relative;
+      min-width: 0;
+      padding: 10px 10px 14px;
+      border: 1px solid rgba(81,73,62,.14);
+      background: #fff;
+      box-shadow: 0 7px 22px rgba(63,53,42,.11);
+      transform: rotate(-.35deg);
+    }
+    .figure-card:nth-child(even) { transform: rotate(.45deg); }
+    .figure-card::before {
+      position: absolute;
+      z-index: 2;
+      top: -9px;
+      left: 50%;
+      width: 67px;
+      height: 18px;
+      background: rgba(219,208,188,.58);
+      content: "";
+      transform: translateX(-50%) rotate(-1.5deg);
+    }
+    .figure-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid rgba(69,61,52,.1);
+      background: #fafafa;
+    }
+    .figure-card figcaption {
+      padding: 10px 4px 0;
+      color: var(--pencil);
+      font-family: var(--hand);
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .figure-card figcaption b {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 8px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .figure-card .open {
+      display: block;
+      margin-top: 6px;
+      color: var(--blue);
+      font-family: var(--sans);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .subhead {
+      margin: 42px 0 13px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--line);
+      color: var(--ink);
+      font-family: var(--hand);
+      font-size: 31px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    .translation-example {
+      margin: 26px 0;
+      padding: 20px 22px;
+      border-left: 3px solid var(--rose);
+      background: rgba(242, 233, 225, .54);
+    }
+    .translation-example .tag {
+      margin-bottom: 7px;
+      color: var(--rose);
+      font-family: var(--sans);
+      font-size: 8px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .translation-example .lyric {
+      margin: 0 0 12px;
+      font-family: var(--hand);
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .translation-example dl {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 4px 10px;
+      margin: 0;
+      font-family: var(--kaiti);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .translation-example dt {
+      color: var(--pencil);
+      font-family: var(--sans);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .translation-example dd { margin: 0; }
+    .translation-example .reading {
+      margin: 11px 0 0;
+      color: var(--pencil);
+      font-family: var(--hand);
+      font-size: 19px;
+      line-height: 1.35;
+    }
+
+    .rule-log {
+      margin: 23px 0 20px;
+      padding: 13px 17px;
+      border: 1px dashed rgba(81,73,62,.24);
+      background: rgba(248,244,234,.65);
+      font-family: var(--sans);
+    }
+    .rule-log summary {
+      color: var(--blue);
+      cursor: pointer;
+      font-family: var(--hand);
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .rule-log ol {
+      display: grid;
+      gap: 6px;
+      margin: 14px 0 2px;
+      padding-left: 25px;
+      color: var(--pencil);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    .rule-log b {
+      color: var(--ochre);
+      font-weight: 750;
+    }
+
+    .closing {
+      margin-top: 83px;
+      padding-top: 27px;
+      border-top: 1px solid var(--line);
+    }
+    .closing p {
+      margin: 0 0 15px;
+      font-family: var(--hand);
+      font-size: clamp(23px, 2.45vw, 27px);
+      line-height: 1.5;
+    }
+    .signature {
+      margin-top: 27px;
+      color: var(--blue);
+      font-family: var(--hand);
+      font-size: 34px;
+      line-height: 1.15;
+      transform: rotate(-1.5deg);
+    }
+    .signature small {
+      display: block;
+      margin-top: 5px;
+      color: var(--pencil);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .postscript {
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--line);
+      color: var(--pencil);
+      font-family: var(--hand);
+      font-size: 19px;
+      line-height: 1.4;
+    }
+    .postscript a { color: var(--blue); }
+
+    body.lang-zh .letter,
+    body.lang-zh .report-section > p,
+    body.lang-zh .report-section .prose p,
+    body.lang-zh .lede,
+    body.lang-zh .hand-list li,
+    body.lang-zh .question-list li,
+    body.lang-zh .closing p {
+      font-family: var(--kaiti);
+    }
+    body.lang-zh .lede::first-letter {
+      float: none;
+      margin: 0;
+      font-size: inherit;
+      line-height: inherit;
+    }
+    body.lang-zh .letter h1,
+    body.lang-zh .salutation,
+    body.lang-zh .section-heading h2,
+    body.lang-zh .subhead,
+    body.lang-zh .translation-example .lyric,
+    body.lang-zh .signature,
+    body.lang-zh .postscript {
+      font-family: var(--kaiti);
+    }
+    body.lang-zh .lede,
+    body.lang-zh .report-section > p,
+    body.lang-zh .report-section .prose p,
+    body.lang-zh .hand-list li,
+    body.lang-zh .question-list li,
+    body.lang-zh .closing p {
+      font-size: clamp(16px, 1.6vw, 18px);
+      line-height: 2.05;
+    }
+    body.lang-zh .letter h1 {
+      font-size: clamp(38px, 5vw, 55px);
+      letter-spacing: -.02em;
+      line-height: 1.16;
+    }
+    body.lang-zh .salutation { font-size: 23px; }
+
+    @media (max-width: 850px) {
+      .topbar { align-items: flex-start; flex-direction: column; gap: 4px; padding: 8px 14px; }
+      .letter-wrap { width: min(100% - 20px, 1080px); margin-top: 20px; }
+      .letter { padding: 56px 33px 58px; }
+      .method-note {
+        float: none;
+        width: auto;
+        max-width: 330px;
+        margin: 24px 0;
+      }
+    }
+    @media (max-width: 650px) {
+      .tools .print { display: none; }
+      .nav-center { gap: 0 2px; }
+      .nav-center a { padding: 5px 7px; font-size: 11px; }
+      .letter-wrap { width: 100%; margin: 0; }
+      .letter { margin: 0; padding: 48px 22px 53px; border-inline: 0; }
+      .letter::after { inset: 9px; }
+      .letter-top { grid-template-columns: 1fr; margin-bottom: 31px; }
+      .stamp {
+        width: 92px;
+        height: 110px;
+        grid-row: 1;
+        justify-self: end;
+        margin-bottom: -21px;
+      }
+      .stamp-inner { padding: 9px 7px; }
+      .stamp-inner b { font-size: 25px; }
+      .stamp::after { right: -29px; bottom: 21px; width: 65px; height: 65px; font-size: 5px; }
+      .kicker { margin-top: 8px; }
+      .letter h1 { font-size: 43px; }
+      body.lang-zh .letter h1 { font-size: 34px; }
+      .letter-meta { font-size: 17px; }
+      .corpus-note { grid-template-columns: repeat(2, 1fr); margin: 29px 0 34px; }
+      .corpus-note div:nth-child(3) { border-left: 0; border-top: 1px solid var(--line); }
+      .corpus-note div:nth-child(4) { border-top: 1px solid var(--line); }
+      .toc { margin-bottom: 56px; padding: 21px 17px; }
+      .toc ol { grid-template-columns: 1fr; }
+      .section-heading { gap: 11px; }
+      .section-heading h2 { font-size: 35px; }
+      body.lang-zh .section-heading h2 { font-size: 29px; }
+      .report-section { margin-bottom: 58px; }
+      .section-rule { margin: 26px 0 43px; }
+      .figure-grid { grid-template-columns: 1fr; }
+      .figure-card { transform: none !important; }
+      .translation-example { padding: 17px 15px; }
+      .translation-example dl { grid-template-columns: 46px minmax(0, 1fr); font-size: 12px; }
+      .closing { margin-top: 62px; }
+    }
+    @media print {
+      body { background: white; }
+      body::before, .topbar, .section-rule { display: none; }
+      .letter-wrap { width: auto; margin: 0; }
+      .letter { padding: 38px 52px; border: 0; box-shadow: none; }
+      .report-section { break-inside: avoid; }
+      .figure-card { break-inside: avoid; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .letter { animation: settle .55s ease both; }
+      @keyframes settle {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="nav.css?v=4" />
+</head>
+<body class="lang-en">
+  <nav class="topbar" aria-label="Main navigation">
+    <div class="nav-center">
+      <a href="index.html?v=11" data-nav="home">Home</a>
+      <a href="explorer.html?v=11" data-nav="explorer">Explorer</a>
+      <a href="visuals.html?v=11" data-nav="visuals">Visuals</a>
+      <a href="codebook.html?v=11" data-nav="codebook">Codebook</a>
+      <a href="report.html?v=11" class="active" data-nav="report">Report</a>
+      <a href="ai-use.html?v=11" data-nav="aiuse">AI Use</a>
+    </div>
+    <div class="tools">
+      <button id="btnEn" class="active" type="button">EN</button>
+      <button id="btnZh" type="button">繁中</button>
+      <button class="print" id="btnPrint" type="button">Print</button>
+    </div>
+  </nav>
+
+  <main class="letter-wrap">
+    <article class="letter">
+      <header class="letter-top">
+        <div>
+          <p class="kicker" id="kicker"></p>
+          <h1 id="title"></h1>
+          <p class="letter-meta" id="letterMeta"></p>
+        </div>
+        <div class="stamp" aria-hidden="true">
+          <div class="stamp-inner">
+            <span>Translation<br />Technology</span>
+            <b>TS</b>
+            <span>Bilingual<br />Corpus · 2026</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="letter-inner">
+        <p class="salutation" id="salutation"></p>
+        <p class="lede" id="lede"></p>
+        <div class="corpus-note" id="corpusNote"></div>
+        <nav class="toc" aria-labelledby="tocTitle">
+          <p class="toc-title" id="tocTitle"></p>
+          <ol id="tocList"></ol>
+        </nav>
+        <div id="sections"></div>
+
+        <footer class="closing">
+          <div id="closingBody"></div>
+          <div class="signature">
+            <span id="signature"></span>
+            <small id="signatureRole"></small>
+          </div>
+          <p class="postscript" id="postscript"></p>
+        </footer>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    const REPORT = {
+      en: {
+        kicker: "A learning report · in the form of a letter",
+        title: "What travels when a lyric crosses languages?",
+        meta: "From a student of translation technology · Hong Kong · 28 November 2026",
+        salutation: "Dear reader,",
+        lede: "A song can cross a border in three minutes. Its meaning often needs much longer. This letter follows the making of a small bilingual corpus of Taylor Swift’s lyrics, and the questions that became clearer each time I compared a line with its translations.",
+        corpusNote: [
+          ["494", "lyric lines"],
+          ["12", "albums"],
+          ["3", "translation voices"],
+          ["7", "coding categories"]
+        ],
+        tocTitle: "Enclosed in this letter",
+        nav: { home:"Home", explorer:"Explorer", visuals:"Visuals", codebook:"Codebook", report:"Report", aiuse:"AI Use" },
+        print: "Print",
+        sections: [
+          {
+            id: "origin",
+            number: "I",
+            title: "Origin",
+            body: `
+              <p>My starting point was a simple observation: <strong>lyrics travel far more easily than the meanings inside them</strong>. A song may become globally familiar while its translation remains uneven, casually edited, or judged by no shared public standard. The rise of machine translation has made this more visible. A translation is now available almost immediately, but availability is not the same as care.</p>
+              <p>Taylor Swift’s lyrics offer an unusually rich place to study that problem. In a few short lines, she can move between narrative, cultural memory, irony, rhyme, and the cadence of everyday speech. Her writing is also now widely discussed in literature and popular-culture research, which makes it a meaningful object of linguistic study rather than a personal favourite alone.</p>
+              <p>I therefore built a corpus for readers rather than for a single verdict. It allows anyone to see lines that are difficult to translate, to compare the published translations on QQ Music and NetEase Cloud Music, and to place both beside translations produced by GPT and DeepSeek. The purpose is not to crown one version. It is to make the choices visible.</p>`
+          },
+          {
+            id: "background",
+            number: "II",
+            title: "Background",
+            body: `
+              <p>Lyrics sit between poem and speech. They must carry a proposition, but they must also carry a voice, a rhyme, a cultural echo, and sometimes what is implied rather than said. A translator has to decide which layer can be preserved and which must be re-created.</p>
+              <p>That is why the corpus does not treat “difficult translation” as one thing. <em>Cultural references</em> may require background knowledge, as with a myth or a brand. <em>Metaphors</em> map one domain onto another. <em>Wordplay</em> asks two readings to survive in one form. <em>Poetic licence</em> covers deliberate departures from standard grammar, spelling, and idiom. <em>Rhythm and sound</em> make rhyme and repetition part of the message. <em>Pragmatics and stance</em> depend on irony, address, taboo, vague reference, or a change of perspective. A final <em>literal baseline</em> gives us a control: lines that do not require special treatment.</p>
+              <p>These categories draw on translation-studies work on culture-specific items, conceptual metaphor, wordplay, poetic form, and implicature. More importantly, they describe decisions a translator actually has to make. The <a href="codebook.html">codebook</a> turns those decisions into explicit rules and boundary examples.</p>`
+          },
+          {
+            id: "gap",
+            number: "III",
+            title: "The gap",
+            body: `
+              <p>Most public lyric pages show the original and one translation. That form is useful for reading, but it hides the act of choosing. A reader cannot easily ask which lines share the same translation difficulty, compare several renderings side by side, or see whether models make the same decisions as platform translators.</p>
+              <p>Translation research often analyses individual examples in depth, while large bilingual corpora usually support broad retrieval rather than close reading of poetic choices. <strong>What is missing is a middle layer:</strong> a corpus small enough to inspect line by line, but structured enough to search, filter, compare, and visualise.</p>
+              <p>The gap this project addresses is therefore not “there are no Taylor Swift translations”. It is that those translations are rarely organised around <em>translation-sensitive phenomena</em> and are even more rarely placed beside two language models in one shared, traceable view.</p>`
+          },
+          {
+            id: "questions",
+            number: "IV",
+            title: "Questions",
+            body: `
+              <p>Three questions guided both the annotation and the website:</p>
+              <ol class="question-list">
+                <li>Which linguistic features in Taylor Swift’s lyrics most often create translation difficulty?</li>
+                <li>How do those features distribute across albums and coding categories?</li>
+                <li>How do platform/human translations, GPT, and DeepSeek handle cultural references, wordplay, rhythm, and pragmatic meaning differently?</li>
+              </ol>`
+          },
+          {
+            id: "method",
+            number: "V",
+            title: "Method",
+            body: `
+              <aside class="method-note"><b>A note on scale</b>Cleaning left 494 usable lines, not 500. I did not invent six entries to reach a round number.</aside>
+              <p>The English source text was collected from a public Taylor Swift lyric database. The human/platform Chinese column records translations published by taylorswiftlyrics.org, NetEase Cloud Music, and QQ Music: 409, 56, and 29 lines respectively. GPT and DeepSeek independently translated the same 494 English lines using the same translation brief.</p>
+              <p>The unit is one lyric line. Each line was cleaned, checked against its immediate context, and coded with binary values for T1–T6 and T0. Up to two main labels could be assigned; T0 was reserved for lines with no T1–T6 feature and kept mutually exclusive with every T category. Machine-assisted extraction and preliminary annotation were followed by manual review, spot checks, and targeted revision.</p>
+              <div class="data-strip"><span><b>102</b> lines marked human-checked</span><span><b>494</b> usable lines</span><span><b>6</b> records removed, none replaced</span></div>
+              <ul class="hand-list">
+                <li>Cleaning removed invalid or user-excluded records, normalised album names, and retained bonus tracks as ordinary album items.</li>
+                <li>The early L1–L4 segmentation scheme was dropped; one lyric line became one entry.</li>
+                <li>T4 was narrowed to deliberate poetic licence after standard contractions caused false positives.</li>
+                <li>Double-human annotation was waived; AI produced the first pass and the project owner reviewed the categories and disputed cases.</li>
+                <li>Missing Chinese text was not translated by the agent. It was sourced, filled manually where needed, or retained with review notes.</li>
+              </ul>
+              <details class="rule-log">
+                <summary>Full codebook change log · R1–R8</summary>
+                <ol>
+                  <li><b>R1</b> — Retired the bonus-track field; bonus tracks became normal album entries.</li>
+                  <li><b>R2</b> — Kept “You’re Losing Me” (FromTheVault=Yes) as represented in the snapshot.</li>
+                  <li><b>R3</b> — Adopted unit B for L1–L4; the scheme was later removed.</li>
+                  <li><b>R4</b> — Redefined T4 as poetic licence, excluding standard contractions.</li>
+                  <li><b>R5</b> — Waived double-human annotation; the agent annotated and the project owner reviewed.</li>
+                  <li><b>R6</b> — Dropped L1–L4; one lyric line became one entry.</li>
+                  <li><b>R7</b> — Confirmed copyright compliance for fan and platform translations.</li>
+                  <li><b>R8</b> — Reverted agent-authored translations and retained only source translations with missing/review notes.</li>
+                </ol>
+              </details>
+              <p>The site is fully static. A JSON file feeds the searchable Explorer, album and category filters, CSV export, and four linked visualisations. URL parameters preserve the active view. The complete rule history is recorded as R1–R8 in the <a href="codebook.html">Codebook</a>.</p>`
+          },
+          {
+            id: "analysis",
+            number: "VI",
+            title: "Analysis",
+            body: `
+              <p>The category totals should be read as <strong>tag hits, not exclusive line counts</strong>, because one line may carry two main labels. T2 Metaphor is the largest category at 143 hits, followed by T4 Poetic Licence at 131 and T6 Pragmatics &amp; Stance at 91. T1 Cultural Reference has 76, T0 Literal Baseline 74, T5 Rhythm &amp; Sound 64, and T3 Wordplay 16.</p>
+              <p>These figures already tell a useful story: the corpus is driven less by isolated “hard words” than by interpretive form. Figurative language and deliberate departures from ordinary usage account for much of the translation pressure.</p>
+              {{FIGURES}}
+              <h3 class="subhead">What each view helps us see</h3>
+              <p><strong>Heatmap · Category × Album.</strong> The heatmap shows that metaphor and poetic licence recur across many albums rather than belonging to one period. Sample composition matters: Midnights has T2 in 20 of its 45 lines (44.4%), while reputation has T4 in 18 of 41 (43.9%). These are patterns in this sampled corpus, not claims about every line of either album.</p>
+              <p><strong>Treemap · Album → Category.</strong> The treemap is most useful for comparison of internal composition. TTPD and Red appear as broad, multi-category albums; Lover is notably where wordplay is most visible, accounting for 10 of all 16 T3 hits. Smaller album samples, such as TS1’s 13 lines, should be read cautiously.</p>
+              <p><strong>Sankey · Album → Category.</strong> The Sankey makes the relative weight of each flow visible. It confirms the broad dominance of T2 and T4, but it also shows how much smaller T3 is. Because it uses the same underlying counts as the heatmap, it is useful as a second perspective on volume—not as independent evidence.</p>
+              <p><strong>Bilingual KWIC.</strong> The keyword-in-context view returns 24 lines containing <em>love</em>. In <em>London Boy</em>, the human/platform version turns “love a London boy” into “爱上了伦敦的男孩”, adding a sense of completed attraction; GPT and DeepSeek remain closer to the present-tense statement. In <em>Begin Again</em>, the human version condenses the line into “爱总让人心碎 燃烧成灰”, while GPT spells out the full sequence and DeepSeek adds the perspective “以为”. These are not simply right or wrong renderings; they reveal different choices about compression, agency, and rhythm.</p>
+              <div class="translation-example">
+                <div class="tag">T3 Wordplay · The Man</div>
+                <p class="lyric">“I’d be the man”</p>
+                <dl>
+                  <dt>Human</dt><dd>我就是人中翘楚</dd>
+                  <dt>GPT</dt><dd>我就会是那个男人（男人）</dd>
+                  <dt>DeepSeek</dt><dd>我会成为那个男人（男人）</dd>
+                </dl>
+                <p class="reading">The platform rendering moves toward the social meaning of “the man”; both models preserve the noun more literally. The comparison exposes what a wordplay label is meant to capture: not surface wording, but the second reading that a translation may gain or lose.</p>
+              </div>
+              <p>A second high-value wordplay case is “So when I touch down” from <em>The Alchemy</em>. The human/platform translation uses “触地得分”, activating the American-football sense, while GPT and DeepSeek use “落地” or “落地归来”. The models remain semantically safe, but the context-specific double reading becomes less visible.</p>
+              <p>The wider point is methodological. A literal translation can be accurate and still flatten the feature that made a line worth studying. The corpus therefore separates <em>understanding the source</em> from <em>evaluating a translation</em>: first identify the difficult feature, then ask what each version did with it.</p>`
+          },
+          {
+            id: "conclusion",
+            number: "VII",
+            title: "Conclusion",
+            body: `
+              <p>The project produced a searchable bilingual corpus, an explicit codebook, three translation voices per line, four linked visualisations, and a public space for close comparison. It shows that translation-sensitive language in these lyrics is distributed through metaphor, poetic licence, pragmatic stance, culture, sound, and wordplay—not concentrated in a small set of famous allusions.</p>
+              <p>It also shows why comparison needs structure. Without labels, it is easy to notice a striking difference but difficult to see a pattern. Without close reading, a visualisation can make a large flow look meaningful while missing the single choice that changed the line.</p>
+              <p>The conclusion is deliberately limited. The corpus contains 494 sampled lines from one artist, not the complete discography. Album comparisons reflect sample composition. Not every line received an equal level of human checking, and the labels remain interpretive. The project does not prove that one translator or model is universally better. It provides a traceable method for asking where meaning is preserved, shifted, or lost.</p>`
+          },
+          {
+            id: "reflection",
+            number: "VIII",
+            title: "Reflection",
+            body: `
+              <p>The hardest part was not building the website. It was learning where AI stops thinking deeply enough. During cleaning and semantic annotation, the model often stayed at the surface. In T1, for example, it treated any name or place as a cultural reference. But a place name deserves T1 only when its cultural meaning matters in that line. <strong>Recognition is not interpretation.</strong></p>
+              <p>After I supplied better few-shot examples and sharper boundary rules, the classification improved. The lesson was not simply “write a longer prompt”. It was that a good prompt must define the decision the model is not allowed to skip. AI also made the work look simpler than it was. A task that seemed like one human step—read and label—had to be broken into extraction, normalisation, candidate detection, contextual interpretation, boundary checking, and validation. Once those became separate workflows, the output became more reliable.</p>
+              <p>AI was fast, useful, and sometimes lazy. It could draft, transform, build, and detect patterns, but it could also repeat a shallow rule, misread a rhyme as a pun, or fill a gap without permission. The project taught me that using AI well is not delegating judgment. It is designing a process in which human judgment can see what the model has done.</p>`
+          }
+        ],
+        figures: [
+          {
+            title: "Heatmap · Category × Album",
+            src: "report-assets/heatmap.png",
+            alt: "A heatmap showing seven coding categories across twelve Taylor Swift albums.",
+            caption: "Metaphor and poetic licence spread across the corpus; wordplay is much sparser.",
+            link: "Open live Heatmap ↗"
+          },
+          {
+            title: "Treemap · Album → Category",
+            src: "report-assets/treemap.png",
+            alt: "A treemap showing how each album is composed by coding category.",
+            caption: "Each album has a different internal balance of translation difficulties.",
+            link: "Open live Treemap ↗"
+          },
+          {
+            title: "Sankey · Album → Category",
+            src: "report-assets/sankey.png",
+            alt: "A Sankey diagram showing entries flowing from albums into coding categories.",
+            caption: "The Sankey view makes the relative volume of every category visible.",
+            link: "Open live Sankey ↗"
+          },
+          {
+            title: "Bilingual KWIC",
+            src: "report-assets/kwic.png",
+            alt: "A bilingual keyword-in-context view comparing human, GPT and DeepSeek translations of love.",
+            caption: "The word “love” changes shape each time it meets a new context.",
+            link: "Open live KWIC ↗"
+          }
+        ],
+        closingBody: `
+          <p>Thank you for reading this letter. The corpus is not a final answer about translation quality; it is an invitation to keep looking at the line after the first meaning has arrived.</p>`,
+        signature: "With care,",
+        signatureRole: "The corpus maker · a student of translation technology",
+        postscript: "P.S. Every chart remains connected to the <a href=\"explorer.html\">Explorer</a>, and every short quotation can be traced back to the corpus source field."
+      },
+      zh: {
+        kicker: "學習報告 · 以一封信的形式",
+        title: "當歌詞跨越語言，什麼還能一起抵達？",
+        meta: "來自一位翻譯科技學習者 · 香港 · 2026 年 11 月 28 日",
+        salutation: "親愛的讀者：",
+        lede: "一首歌可以在三分鐘內跨越國界，但它的意義往往需要更久才能抵達。這封信記錄我如何建立一個 Taylor Swift 歌詞的雙語小型語料庫，也記錄每一次將原文與不同譯文並排閱讀後，那些變得更清楚的問題。",
+        corpusNote: [
+          ["494", "條歌詞"],
+          ["12", "張專輯"],
+          ["3", "種翻譯聲音"],
+          ["7", "個編碼類別"]
+        ],
+        tocTitle: "隨信附上的章節",
+        nav: { home:"首頁", explorer:"語料檢索", visuals:"視覺化", codebook:"編碼手冊", report:"學習報告", aiuse:"AI 聲明" },
+        print: "列印",
+        sections: [
+          {
+            id: "origin",
+            number: "I",
+            title: "緣起",
+            body: `
+              <p>我的出發點是一個簡單的觀察：<strong>歌詞比它承載的意義更容易跨越國界。</strong>一首歌可能早已被世界各地的人熟悉，歌詞翻譯卻仍可能品質參差、欠缺公開而一致的審核標準，甚至只是平台頁面上一個容易被忽略的附屬品。當機器翻譯迅速普及，譯文幾乎唾手可得，但「取得」並不等於「被認真對待」。</p>
+              <p>Taylor Swift 的歌詞為研究這個問題提供了非常豐富的材料。她能在短短幾行中交織敘事、文化記憶、反諷、押韻和日常語言的節奏。她的歌詞也已經成為文學與流行文化研究的重要對象，因此它值得被當作一個嚴肅的語言研究樣本，而不只是出於個人的喜愛。</p>
+              <p>因此，我建立了一個面向讀者、而不是只為得出單一結論的語料庫。使用者可以查看歌詞中的翻譯難點，比較 QQ 音樂與網易雲音樂的既有譯文，再將兩者與 GPT、DeepSeek 的翻譯並排閱讀。這個語料庫無意替某一種譯本加冕，而是讓翻譯過程中的選擇變得可見。</p>`
+          },
+          {
+            id: "background",
+            number: "II",
+            title: "背景",
+            body: `
+              <p>歌詞位於詩與口語之間。它既要傳達命題，也要保留聲音、語氣、文化回聲，以及那些沒有被直接說出的意思。譯者因此必須決定：哪一層意義可以保留，哪一層需要重新創造。</p>
+              <p>所以，本語料庫沒有把「翻譯困難」視為單一現象。<em>文化指涉</em>需要字面以外的背景知識，例如神話或品牌；<em>隱喻</em>把一個經驗領域映射到另一個領域；<em>雙關</em>要求同一形式保留兩種解讀；<em>詩歌特許</em>包括為了節奏、情感或人設而故意打破語法、拼寫與習語；<em>音韻</em>使押韻與重複成為內容的一部分；<em>語用與態度</em>則依賴反諷、稱謂、禁忌語、模糊指代或視角轉換。最後，<em>直譯基線</em>提供對照：有些歌詞確實不需要特殊處理。</p>
+              <p>這些類別吸收了文化專有項、概念隱喻、文字遊戲、詩歌形式與會話隱含等翻譯研究概念。但更重要的是，它們都指向譯者真正需要作出的判斷。<a href="codebook.html">編碼手冊</a>將這些判斷寫成規則、正反例與邊界案例。</p>`
+          },
+          {
+            id: "gap",
+            number: "III",
+            title: "研究缺口",
+            body: `
+              <p>目前多數公開歌詞頁面只呈現原文與單一譯文。這種形式方便閱讀，卻把翻譯中的選擇藏了起來。讀者不容易看出哪些歌詞共享同一種翻譯難點，也無法把多個版本放在同一視線中比較，更難觀察語言模型是否與平台譯者作出了相同判斷。</p>
+              <p>翻譯研究經常深入分析個別例子，而大型雙語語料庫則多偏向廣泛檢索，未必支持對詩性選擇的細讀。<strong>兩者之間缺少一層中介：</strong>語料規模足以形成模式，又細緻到可以逐行檢查；既能搜尋和篩選，也能保留前後文與翻譯決策。</p>
+              <p>因此，本研究的缺口不是「沒有 Taylor Swift 的中文翻譯」，而是這些譯文很少被按照<em>翻譯敏感現象</em>重新組織，更少有一個可追溯的介面，把平台譯文與兩個語言模型放在同一個雙語視圖中。</p>`
+          },
+          {
+            id: "questions",
+            number: "IV",
+            title: "研究問題",
+            body: `
+              <p>以下三個問題同時指導了標註與網站建置：</p>
+              <ol class="question-list">
+                <li>Taylor Swift 歌詞中，哪些語言現象最常構成跨語言翻譯困難？</li>
+                <li>這些現象如何分佈在不同專輯與標籤之間？</li>
+                <li>平台／人工譯文、GPT 與 DeepSeek 在處理文化指涉、雙關、音韻與語用時，呈現出哪些不同策略？</li>
+              </ol>`
+          },
+          {
+            id: "method",
+            number: "V",
+            title: "方法",
+            body: `
+              <aside class="method-note"><b>關於資料規模</b>清洗後保留 494 條可用歌詞，而不是 500 條。我沒有為了湊整數而虛構六條資料。</aside>
+              <p>英文原文來自我可追溯的公開 Taylor Swift 歌詞資料庫。人工／平台中文譯文欄則記錄 taylorswiftlyrics.org、網易雲音樂與 QQ 音樂的既有譯文，分別為 409、56 與 29 條。GPT 與 DeepSeek 依照同一份翻譯提示詞，分別翻譯相同的 494 條英文歌詞。</p>
+              <p>語料單位是一行歌詞。每一行都經過清理、對照相鄰上下文，並以 0/1 二元值標記 T1–T6 與 T0。每條最多保留兩個主標籤；只有當 T1–T6 全部為 0 時，才可標記 T0，且 T0 與所有 T 類別互斥。資料流程先由機器輔助抽取及初步標註，再進行人工審核、抽檢與針對性修正。</p>
+              <div class="data-strip"><span><b>102</b> 條已由人工核驗</span><span><b>494</b> 條可用語料</span><span><b>6</b> 條移除，沒有補造</span></div>
+              <ul class="hand-list">
+                <li>清洗階段移除無效或委託人排除的記錄，統一專輯名稱，並把 bonus track 視為一般專輯曲目。</li>
+                <li>早期 L1–L4 切分方案後來取消，最終以「一行歌詞＝一條語料」為單位。</li>
+                <li>標準縮寫曾造成大量誤判，因此 T4 後來收窄為故意的詩歌特許。</li>
+                <li>沒有進行雙人獨立標註；由 AI 完成第一輪，再由委託人審核分類與爭議案例。</li>
+                <li>缺失的中文不由代理自行翻譯，而是從來源補足、由委託人手工填寫，或保留待核狀態。</li>
+              </ul>
+              <details class="rule-log">
+                <summary>完整編碼規則修改記錄 · R1–R8</summary>
+                <ol>
+                  <li><b>R1</b> — 取消 bonus-track 欄位，將 bonus track 按一般專輯曲目處理。</li>
+                  <li><b>R2</b> — 依語料快照保留 “You’re Losing Me”（FromTheVault=Yes）。</li>
+                  <li><b>R3</b> — 曾採用 L1–L4 的 B 切分方案，其後移除。</li>
+                  <li><b>R4</b> — 將 T4 重新定義為詩歌特許，排除標準縮寫。</li>
+                  <li><b>R5</b> — 取消雙人獨立標註；改由 AI 初步標註、委託人審核。</li>
+                  <li><b>R6</b> — 取消 L1–L4，改以一行歌詞作為一條語料。</li>
+                  <li><b>R7</b> — 確認粉絲及平台譯文的使用符合版權要求。</li>
+                  <li><b>R8</b> — 撤回 AI 自行撰寫的譯文，只保留來源譯文及缺失／待核記錄。</li>
+                </ol>
+              </details>
+              <p>網站是純靜態系統。JSON 資料支撐可搜尋的 Explorer、專輯與類別篩選、CSV 匯出，以及四張聯動視覺化；URL 參數保存當前篩選狀態。完整規則變更記錄為 <a href="codebook.html">編碼手冊</a>中的 R1–R8。</p>`
+          },
+          {
+            id: "analysis",
+            number: "VI",
+            title: "分析",
+            body: `
+              <p>各類別數字應理解為<strong>標籤命中次數，而不是互斥的條目數</strong>，因為一行歌詞可同時擁有兩個主標籤。T2 隱喻以 143 次居首，其次為 T4 詩歌特許 131 次、T6 語用與態度 91 次。T1 文化指涉 76 次、T0 直譯基線 74 次、T5 音韻 64 次，而 T3 雙關只有 16 次。</p>
+              <p>這組數字已經說明一個重點：這批歌詞的翻譯壓力，主要不是來自少量孤立的「難詞」，而是來自需要解釋的形式。比喻性語言，以及對日常語言規範的故意偏離，構成了多數案例。</p>
+              {{FIGURES}}
+              <h3 class="subhead">四張圖分別告訴我們什麼</h3>
+              <p><strong>Heatmap · 類別 × 專輯。</strong>熱力圖顯示，隱喻與詩歌特許並非集中在某一張專輯，而是在多個時期反覆出現。專輯樣本量也會影響閱讀：Midnights 的 45 行中有 20 行命中 T2（44.4%），reputation 的 41 行中有 18 行命中 T4（43.9%）。這些是本語料樣本中的分佈，不代表該專輯每一行都具有同樣特徵。</p>
+              <p><strong>Treemap · 專輯 → 類別。</strong>樹狀圖最適合比較各專輯的內部構成。TTPD 與 Red 顯示出較多元的類別組合；Lover 則是雙關最集中的地方，在全部 16 次 T3 命中中佔了 10 次。像 TS1 只有 13 行的樣本，則必須謹慎解讀。</p>
+              <p><strong>Sankey · 專輯 → 類別。</strong>桑基圖讓不同流向的相對體量變得直觀。它再次顯示 T2 與 T4 的優勢，也清楚呈現 T3 的稀少。由於桑基圖與熱力圖使用同一組底層計數，它提供的是另一個觀察體量的角度，而不是獨立於熱力圖的新證據。</p>
+              <p><strong>Bilingual KWIC · 雙語關鍵詞語境。</strong>以 <em>love</em> 搜尋可得 24 行。在〈London Boy〉中，人工／平台譯文把 “love a London boy” 譯成「爱上了伦敦的男孩」，添加了一種已完成的戀慕感；GPT 與 DeepSeek 則更接近現在時的直述。在〈Begin Again〉中，人工／平台版本把整行濃縮為「爱总让人心碎 燃烧成灰」，GPT 展開完整的動作序列，DeepSeek 則加入「以为」的視角。這些差異不應立即換算成優劣，它們顯示的是譯者在壓縮、施事與節奏上的不同選擇。</p>
+              <div class="translation-example">
+                <div class="tag">T3 雙關 · The Man</div>
+                <p class="lyric">“I’d be the man”</p>
+                <dl>
+                  <dt>人工</dt><dd>我就是人中翘楚</dd>
+                  <dt>GPT</dt><dd>我就会是那个男人（男人）</dd>
+                  <dt>DeepSeek</dt><dd>我会成为那个男人（男人）</dd>
+                </dl>
+                <p class="reading">平台譯文走向 “the man” 的社會權力含義；兩個模型則保留較字面的「男人」。這個例子提醒我們，雙關標籤關注的不是表面詞形，而是譯文可能獲得或失去的第二種解讀。</p>
+              </div>
+              <p>另一個值得細看的案例是〈The Alchemy〉的 “So when I touch down”。人工／平台譯文使用「触地得分」，啟動美式足球語境；GPT 與 DeepSeek 則譯成「落地」或「落地归来」。模型的處理在語義上安全，但由上下文支撐的第二種解讀變得不那麼明顯。</p>
+              <p>更廣泛的方法論意義是：字面準確的譯文，仍可能把一行歌詞最值得研究的特徵磨平。因此，本語料庫把<em>理解原文</em>與<em>評價譯文</em>分開：先確認翻譯難點，再追問每個版本對它做了什麼。</p>`
+          },
+          {
+            id: "conclusion",
+            number: "VII",
+            title: "結論",
+            body: `
+              <p>這個專案完成了一個可搜尋的雙語語料庫、一套明確的編碼手冊、每行三種翻譯版本、四張聯動視覺化，以及一個可供公開細讀與比較的空間。研究顯示，這批歌詞中的翻譯敏感現象分佈在隱喻、詩歌特許、語用態度、文化、聲音與雙關之中，而不是只集中在少數著名典故。</p>
+              <p>它同時說明比較為何需要結構。沒有標籤，我們容易注意到一處醒目的差異，卻很難看見整體模式；沒有細讀，視覺化可能讓一條粗大的流向看起來很有意義，卻漏掉那個真正改變句意的單一選擇。</p>
+              <p>結論必須保持克制。本語料庫包含 494 條抽樣歌詞，來自一位歌手，而不是全部作品。專輯之間的比較會受樣本構成影響；不是每一條都獲得同等程度的人工核驗；標籤也仍然包含解釋判斷。本專案沒有證明某一位譯者或某一個模型全面更好，而是提供一套可追溯的方法，追問意義在哪裡被保留、轉移或失落。</p>`
+          },
+          {
+            id: "reflection",
+            number: "VIII",
+            title: "反思",
+            body: `
+              <p>最困難的部分不是建立網站，而是發現 AI 在什麼地方停止深入思考。清洗資料與語義標註時，模型經常停留在表層。以 T1 為例，它看到人名、地名便自動標記為文化指涉。然而，地名只有在該行中具有特定的文化作用時，才值得標記 T1。<strong>辨識不等於解釋。</strong></p>
+              <p>當我提供更精確的 few-shot 案例與邊界規則後，分類便有所改善。我學到的不是單純「把提示詞寫長」，而是：好的提示詞必須明確限制模型不能跳過哪一個判斷。AI 也讓工作看起來比實際簡單。對人而言，讀懂並標註似乎只是一步；對 AI 而言，這一步其實需要拆成抽取、正規化、候選偵測、語境解釋、邊界檢查與驗證。只有把它們變成不同工作流，結果才更可靠。</p>
+              <p>AI 很快、很有用，也會偷懶。它能起草、轉換、建站與發現模式，卻也可能重複一條表層規則、把押韻誤認成雙關，或在沒有允許時自行填補缺文。這個專案讓我明白，善用 AI 並不是交出判斷，而是設計一個流程，讓人類能清楚看見模型做過什麼、漏過什麼。</p>`
+          }
+        ],
+        figures: [
+          {
+            title: "Heatmap · 類別 × 專輯",
+            src: "report-assets/heatmap.png",
+            alt: "顯示七個編碼類別在十二張 Taylor Swift 專輯中分佈的熱力圖。",
+            caption: "隱喻與詩歌特許跨越大半語料，雙關則明顯稀少。",
+            link: "開啟互動熱力圖 ↗"
+          },
+          {
+            title: "Treemap · 專輯 → 類別",
+            src: "report-assets/treemap.png",
+            alt: "顯示每張專輯由哪些編碼類別構成的樹狀圖。",
+            caption: "每張專輯內部的翻譯難點構成，都有自己的比例。",
+            link: "開啟互動樹狀圖 ↗"
+          },
+          {
+            title: "Sankey · 專輯 → 類別",
+            src: "report-assets/sankey.png",
+            alt: "顯示歌詞由專輯流向不同編碼類別的桑基圖。",
+            caption: "桑基圖讓每個類別的相對資料體量變得直觀。",
+            link: "開啟互動桑基圖 ↗"
+          },
+          {
+            title: "Bilingual KWIC · 雙語語境",
+            src: "report-assets/kwic.png",
+            alt: "比較 love 在人工、GPT 與 DeepSeek 三種譯文中的關鍵詞語境視圖。",
+            caption: "同一個 love，每遇上一個新語境就改變一次形狀。",
+            link: "開啟互動 KWIC ↗"
+          }
+        ],
+        closingBody: `
+          <p>謝謝你讀完這封信。這個語料庫不是關於翻譯品質的最終答案；它更像一個邀請，請我們在抵達第一層意思之後，繼續看那行歌詞一眼。</p>`,
+        signature: "帶著用心，",
+        signatureRole: "語料庫製作者 · 一位翻譯科技學習者",
+        postscript: "附註：所有圖表仍與 <a href=\"explorer.html\">Explorer</a> 相連，每一段短引文也都可以回到語料庫的 source 欄位查核。"
+      }
+    };
+
+    let lang = "en";
+    const $ = (id) => document.getElementById(id);
+
+    function figureHTML(figures) {
+      return `<div class="figure-grid">${figures.map((fig) => `
+        <figure class="figure-card">
+          <img src="${fig.src}" alt="${fig.alt}" loading="lazy" />
+          <figcaption>
+            <b>${fig.title}</b>
+            ${fig.caption}
+            <a class="open" href="visuals.html">${fig.link}</a>
+          </figcaption>
+        </figure>`).join("")}</div>`;
+    }
+
+    function render() {
+      const copy = REPORT[lang];
+      document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+      document.body.className = `lang-${lang}`;
+      document.title = `${copy.nav.report} — The Best People in Life Are Free`;
+      $("kicker").textContent = copy.kicker;
+      $("title").textContent = copy.title;
+      $("letterMeta").textContent = copy.meta;
+      $("salutation").textContent = copy.salutation;
+      $("lede").textContent = copy.lede;
+      $("tocTitle").textContent = copy.tocTitle;
+      $("btnEn").classList.toggle("active", lang === "en");
+      $("btnZh").classList.toggle("active", lang === "zh");
+      $("btnPrint").textContent = copy.print;
+      $("corpusNote").innerHTML = copy.corpusNote.map(([value, label]) => `<div><strong>${value}</strong><span>${label}</span></div>`).join("");
+      $("tocList").innerHTML = copy.sections.map((section) => `<li><a href="#${section.id}">${section.title}</a></li>`).join("");
+      $("sections").innerHTML = copy.sections.map((section) => `
+        <section class="report-section" id="${section.id}">
+          <header class="section-heading">
+            <span class="section-number">${section.number}</span>
+            <h2>${section.title}</h2>
+          </header>
+          ${section.body.replace("{{FIGURES}}", figureHTML(copy.figures))}
+          <div class="section-rule" aria-hidden="true"></div>
+        </section>`).join("");
+      $("closingBody").innerHTML = copy.closingBody;
+      $("signature").textContent = copy.signature;
+      $("signatureRole").textContent = copy.signatureRole;
+      $("postscript").innerHTML = copy.postscript;
+    }
+
+    $("btnEn").addEventListener("click", () => { lang = "en"; render(); });
+    $("btnZh").addEventListener("click", () => { lang = "zh"; render(); });
+    $("btnPrint").addEventListener("click", () => window.print());
+    render();
+  </script>
+  <script src="nav.js?v=3"></script>
+</body>
+</html>

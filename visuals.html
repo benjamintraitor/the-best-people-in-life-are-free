@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visualizations — The Best People in Life Are Free</title>
+  <style>
+    :root { --bg:#faf9f6; --surface:#fff; --ink:#18181b; --muted:#57534e; --line:#e6e3dc; --accent:#1e3a5f; --accent-soft:rgba(30,58,95,.08); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Inter",sans-serif; }
+    .topbar { position:sticky; top:0; z-index:1000; isolation:isolate; pointer-events:auto; background:rgba(250,249,246,.98); border-bottom:1px solid var(--line); padding:12px 20px; }
+    .nav-center { position:relative; z-index:2; max-width:1200px; margin:0 auto; display:flex; justify-content:center; flex-wrap:wrap; gap:6px 18px; }
+    .nav-center a { position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; min-height:38px; line-height:1.2; text-decoration:none; color:var(--muted); font-size:14px; padding:6px 10px; border-radius:8px; touch-action:manipulation; }
+    .nav-center a::after { position:absolute; z-index:2; inset:-10px -6px -18px; content:""; pointer-events:auto; }
+    .nav-center a:hover,.nav-center a.active { color:var(--accent); background:var(--accent-soft); font-weight:600; }
+    .wrap { max-width:1320px; margin:0 auto; padding:22px 20px 60px; }
+    .page-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:14px; }
+    .page-head h1 { font-family:Georgia,"Times New Roman",serif; font-style:italic; font-size:30px; }
+    .page-head p { color:var(--muted); font-size:14px; margin-top:4px; }
+    .lang button { border:1px solid var(--line); background:var(--surface); color:var(--muted); padding:5px 12px; border-radius:999px; cursor:pointer; font-size:13px; }
+    .lang button.active { color:var(--accent); border-color:var(--accent); font-weight:600; }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:14px; }
+    .controls select,.controls button { border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:13px; background:var(--bg); color:var(--ink); cursor:pointer; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
+    .chip { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:4px 10px; font-size:12px; cursor:pointer; color:var(--muted); }
+    .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(520px,1fr)); gap:16px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px 10px; }
+    .card h2 { font-size:16px; margin-bottom:2px; }
+    .card .cap { color:var(--muted); font-size:12.5px; margin-bottom:8px; }
+    .card .chart { width:100%; height:360px; }
+    .card .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:6px; font-size:12px; color:var(--muted); }
+    .card input[type=text],.card input[type=search] { border:1px solid var(--line); border-radius:9px; padding:6px 10px; font-size:13px; }
+    .card input[type=range] { width:140px; }
+    .kwic { max-height:360px; overflow:auto; }
+    .kwic .hit { border-bottom:1px solid var(--line); padding:8px 4px; }
+    .kwic .en { font-size:13px; }
+    .kwic .tr { font-size:12.5px; color:var(--muted); margin-top:2px; }
+    .kwic mark { background:#fff0a8; color:inherit; padding:0 1px; }
+    .kwic .meta { font-size:11px; color:var(--accent); margin-bottom:2px; }
+    .foot { max-width:1320px; margin:14px auto 0; color:var(--muted); font-size:12px; }
+    @media (max-width:600px){ .grid{grid-template-columns:1fr} }
+  </style>
+  <link rel="stylesheet" href="nav.css?v=4" />
+</head>
+<body>
+  <nav class="topbar" aria-label="Main navigation">
+    <div class="nav-center">
+      <a href="index.html?v=11" data-nav="home">Home</a>
+      <a href="explorer.html?v=11" data-nav="explorer">Explorer</a>
+      <a href="visuals.html?v=11" class="active" data-nav="visuals">Visuals</a>
+      <a href="codebook.html?v=11" data-nav="codebook">Codebook</a>
+      <a href="report.html?v=11" data-nav="report">Report</a>
+      <a href="ai-use.html?v=11" data-nav="aiuse">AI Use</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div>
+        <h1 id="pageTitle">Visualizations</h1>
+        <p id="pageSub">Four linked views of the same 494 entries. Click any chart element to filter; every view updates together.</p>
+      </div>
+      <div class="lang">
+        <button id="btnEn" class="active">EN</button>
+        <button id="btnZh">繁中</button>
+      </div>
+    </div>
+
+    <section class="controls">
+      <div class="chips" id="chips"></div>
+      <select id="album"><option value="">All albums</option></select>
+      <select id="checked">
+        <option value="">Any check status</option>
+        <option value="yes">Checked</option>
+        <option value="no">Not checked</option>
+      </select>
+      <button id="reset">Reset filters</button>
+      <span id="count" style="font-size:13px;color:var(--muted)"></span>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2 id="tHeat">Heatmap · Category × Album</h2>
+        <div class="cap" id="cHeat">Which difficulty types cluster in which albums?</div>
+        <div class="row">
+          <label><input type="checkbox" id="pctToggle" /> show % within album</label>
+        </div>
+        <div class="chart" id="heat"></div>
+      </section>
+
+      <section class="card">
+        <h2 id="tTreemap">Treemap · Album → Category</h2>
+        <div class="cap" id="cTreemap">How is each album composed by difficulty type?</div>
+        <div class="chart" id="treemap"></div>
+      </section>
+
+      <section class="card">
+        <h2 id="tSankey">Sankey · Album → Category</h2>
+        <div class="cap" id="cSankey">How many entries flow from each album into each category?</div>
+        <div class="row">
+          <label>min flow: <input type="range" id="minFlow" min="1" max="1" value="1" /> <span id="minFlowVal">1</span></label>
+        </div>
+        <div class="chart" id="sankey"></div>
+      </section>
+
+      <section class="card">
+        <h2 id="tKwic">Bilingual KWIC</h2>
+        <div class="cap" id="cKwic">How does the same English word get translated by humans/platforms, GPT, and DeepSeek?</div>
+        <div class="row">
+          <input type="search" id="kw" value="love" placeholder="keyword in English…" />
+          <span id="kwCount"></span>
+        </div>
+        <div class="kwic" id="kwic"></div>
+      </section>
+    </div>
+  </main>
+
+  <p class="foot" id="footNote">Data: 494 line-level entries. Categories: T1–T6 + T0 baseline. Click a heatmap cell, treemap leaf, or Sankey node to filter; click a KWIC result to open it in the Explorer.</p>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script>
+    const CATS = [
+      ["T1","Cultural Reference","文化指涉"],
+      ["T2","Metaphor","隱喻"],
+      ["T3","Wordplay","雙關"],
+      ["T4","Poetic License","詩歌特許"],
+      ["T5","Rhythm & Sound","音韻"],
+      ["T6","Pragmatics & Stance","語用與態度"],
+      ["T0","Literal Baseline","直譯基線"]
+    ];
+    const I18N = {
+      en: {
+        title:"Visualizations",
+        sub:"Four linked views of the same 494 entries. Click any chart element to filter; every view updates together.",
+        album:"All albums", any:"Any check status", yes:"Checked", no:"Not checked", reset:"Reset filters",
+        heat:"Heatmap · Category × Album", heatCap:"Which difficulty types cluster in which albums?",
+        treemap:"Treemap · Album → Category", treemapCap:"How is each album composed by difficulty type?",
+        sankey:"Sankey · Album → Category", sankeyCap:"How many entries flow from each album into each category?",
+        kwic:"Bilingual KWIC", kwicCap:"How does the same English word get translated by humans/platforms, GPT, and DeepSeek?",
+        pct:"show % within album", min:"min flow", kwPlaceholder:"keyword in English…",
+        foot:"Data: 494 line-level entries. Categories: T1–T6 + T0 baseline. Click a heatmap cell, treemap leaf, or Sankey node to filter; click a KWIC result to open it in the Explorer."
+      },
+      zh: {
+        title:"視覺化",
+        sub:"同 494 條語料的四個聯動視圖。點擊任一圖元即可篩選，所有視圖同步更新。",
+        album:"全部專輯", any:"全部核驗狀態", yes:"已核驗", no:"未核驗", reset:"重設篩選",
+        heat:"熱力圖 · 類別 × 專輯", heatCap:"哪些難點類型集中在哪些專輯？",
+        treemap:"樹狀圖 · 專輯 → 類別", treemapCap:"每張專輯由哪些難點類型構成？",
+        sankey:"桑基圖 · 專輯 → 類別", sankeyCap:"每張專輯有多少條流向各難點類型？",
+        kwic:"雙語 KWIC", kwicCap:"同一個英文詞，人工／平台、GPT、DeepSeek 分別怎麼譯？",
+        pct:"顯示專輯內百分比", min:"最小流量", kwPlaceholder:"輸入英文關鍵詞…",
+        foot:"資料：494 條行級語料。類別：T1–T6 + T0 基線。點擊熱力圖單元格、樹狀圖葉節點或桑基圖節點即可篩選；點擊 KWIC 結果可到檢索頁。"
+      }
+    };
+    const state = { cats:new Set(), album:"", checked:"", pct:false, minFlow:1, kw:"love", lang:"en" };
+    let DATA = [], cats = [], albums = [], heatChart, treeChart, sankeyChart;
+    const $ = (id) => document.getElementById(id);
+    const name = (code) => { const c = CATS.find((x) => x[0] === code); return c ? (state.lang === "zh" ? c[2] : c[1]) : code; };
+
+    function filtered() {
+      return DATA.filter((r) => {
+        if (state.album && r.album !== state.album) return false;
+        if (state.checked === "yes" && !r.human_checked) return false;
+        if (state.checked === "no" && r.human_checked) return false;
+        if (state.cats.size && ![...state.cats].some((c) => r.labels[c] === 1)) return false;
+        return true;
+      });
+    }
+
+    function renderAll() {
+      const T = I18N[state.lang];
+      $("pageTitle").textContent = T.title; $("pageSub").textContent = T.sub;
+      $("tHeat").textContent = T.heat; $("cHeat").textContent = T.heatCap;
+      $("tTreemap").textContent = T.treemap; $("cTreemap").textContent = T.treemapCap;
+      $("tSankey").textContent = T.sankey; $("cSankey").textContent = T.sankeyCap;
+      $("tKwic").textContent = T.kwic; $("cKwic").textContent = T.kwicCap;
+      $("footNote").textContent = T.foot;
+      $("album").options[0].textContent = T.album;
+      $("checked").options[0].textContent = T.any;
+      $("checked").options[1].textContent = T.yes;
+      $("checked").options[2].textContent = T.no;
+      $("reset").textContent = T.reset;
+      $("kw").placeholder = T.kwPlaceholder;
+      document.querySelectorAll(".chip").forEach((c) => {
+        c.textContent = `${c.dataset.cat} · ${name(c.dataset.cat)}`;
+        c.classList.toggle("on", state.cats.has(c.dataset.cat));
+      });
+      const rows = filtered();
+      $("count").textContent = `${rows.length} / ${DATA.length} entries`;
+      renderHeat(rows); renderTree(rows); renderSankey(rows); renderKwic(rows);
+    }
+
+    function renderHeat(rows) {
+      if (!heatChart) return;
+      const data = [];
+      let max = 0;
+      albums.forEach((a, x) => {
+        const inAlbum = rows.filter((r) => r.album === a);
+        const total = inAlbum.length || 1;
+        cats.forEach((c, y) => {
+          const n = inAlbum.filter((r) => r.labels[c] === 1).length;
+          const v = state.pct ? Number(((n / total) * 100).toFixed(1)) : n;
+          max = Math.max(max, v);
+          data.push([x, y, v, n]);
+        });
+      });
+      heatChart.setOption({
+        tooltip: { formatter: (p) => `${albums[p.data[0]]} · ${name(cats[p.data[1]])}<br/>${state.pct ? p.data[2] + "%" : p.data[2] + " entries"}` },
+        grid: { left: 70, right: 16, top: 10, bottom: 92 },
+        xAxis: { type: "category", data: albums, axisLabel: { rotate: 35, fontSize: 11 } },
+        yAxis: { type: "category", data: cats.map(name), axisLabel: { fontSize: 11 } },
+        visualMap: { min: 0, max: Math.max(1, max), calculable: true, orient: "horizontal", left: "center", bottom: 6, inRange: { color: ["#f3efe6", "#1e3a5f"] } },
+        series: [{ type: "heatmap", data, label: { show: true, fontSize: 10 }, emphasis: { itemStyle: { borderColor: "#18181b", borderWidth: 1 } } }]
+      }, true);
+      heatChart.off("click");
+      heatChart.on("click", (p) => {
+        state.album = albums[p.data[0]];
+        state.cats = new Set([cats[p.data[1]]]);
+        $("album").value = state.album;
+        syncUrl(); renderAll();
+      });
+    }
+
+    function renderTree(rows) {
+      if (!treeChart) return;
+      const data = albums.map((a) => ({
+        name: a,
+        children: cats.map((c) => ({ name: name(c), value: rows.filter((r) => r.album === a && r.labels[c] === 1).length })).filter((x) => x.value > 0)
+      })).filter((x) => x.children.length);
+      treeChart.setOption({
+        tooltip: { formatter: (p) => `${p.name}<br/>${p.value} entries` },
+        series: [{
+          type: "treemap", data, leafDepth: 2, roam: true, nodeClick: "zoomToNode",
+          breadcrumb: { show: true }, upperLabel: { show: true, height: 20 },
+          levels: [{ itemStyle: { borderColor: "#fff", borderWidth: 2, gapWidth: 2 } }]
+        }]
+      }, true);
+      treeChart.off("click");
+      treeChart.on("click", (p) => {
+        if (albums.includes(p.name)) {
+          state.album = p.name;
+        } else {
+          const code = cats.find((c) => name(c) === p.name);
+          if (code) state.cats = new Set([code]);
+        }
+        $("album").value = state.album;
+        syncUrl(); renderAll();
+      });
+    }
+
+    function renderSankey(rows) {
+      if (!sankeyChart) return;
+      const flows = [];
+      albums.forEach((a) => cats.forEach((c) => {
+        const v = rows.filter((r) => r.album === a && r.labels[c] === 1).length;
+        flows.push({ source: a, target: name(c), value: v, code: c });
+      }));
+      const maxFlow = Math.max(1, ...flows.map((f) => f.value));
+      state.minFlow = Math.min(state.minFlow, maxFlow);
+      const slider = $("minFlow");
+      slider.max = maxFlow;
+      slider.value = state.minFlow;
+
+      const links = flows
+        .filter((f) => f.value >= state.minFlow)
+        .map(({ source, target, value }) => ({ source, target, value }));
+      const nodes = albums.map((a) => ({ name: a })).concat(cats.map((c) => ({ name: name(c) })));
+      sankeyChart.setOption({
+        tooltip: { formatter: (p) => p.dataType === "edge" ? `${p.data.source} → ${p.data.target}: ${p.data.value}` : p.name },
+        graphic: links.length ? [] : [{
+          type: "text",
+          left: "center",
+          top: "middle",
+          style: { text: "No flows at this threshold", fill: "#78716c", fontSize: 13 }
+        }],
+        series: [{ type: "sankey", data: nodes, links, emphasis: { focus: "adjacency" }, lineStyle: { color: "gradient", curveness: 0.5 }, label: { fontSize: 11 } }]
+      }, true);
+      sankeyChart.off("click");
+      sankeyChart.on("click", (p) => {
+        if (albums.includes(p.name)) {
+          state.album = p.name;
+        } else {
+          const code = cats.find((c) => name(c) === p.name);
+          if (code) state.cats = new Set([code]);
+        }
+        $("album").value = state.album;
+        syncUrl(); renderAll();
+      });
+      $("minFlowVal").textContent = state.minFlow;
+    }
+
+    function renderKwic(rows) {
+      const kw = state.kw.trim();
+      if (!kw) { $("kwic").innerHTML = ""; $("kwCount").textContent = ""; return; }
+      const re = new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
+      const hits = rows.filter((r) => re.test(r.source_text)).slice(0, 60);
+      $("kwCount").textContent = `${hits.length} matching lines`;
+      $("kwic").innerHTML = hits.map((r) => {
+        const en = esc(r.source_text).replace(new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), (m) => `<mark>${m}</mark>`);
+        return `<div class="hit" data-kw="${esc(kw)}" style="cursor:pointer">
+          <div class="meta">${esc(r.album)} · ${esc(r.title)}</div>
+          <div class="en">${en}</div>
+          <div class="tr">Human: ${esc(r.target_text)}</div>
+          <div class="tr">GPT: ${esc(r.gpt)}</div>
+          <div class="tr">DeepSeek: ${esc(r.deepseek)}</div>
+        </div>`;
+      }).join("") || `<div style="color:var(--muted);font-size:13px">No match.</div>`;
+      $("kwic").querySelectorAll(".hit").forEach((el) => el.addEventListener("click", () => {
+        location.href = "explorer.html?q=" + encodeURIComponent(el.dataset.kw);
+      }));
+    }
+
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c])); }
+    function syncUrl() {
+      const p = new URLSearchParams();
+      if (state.cats.size) p.set("category", [...state.cats].join(","));
+      if (state.album) p.set("album", state.album);
+      if (state.checked) p.set("human_checked", state.checked);
+      if (state.kw) p.set("kw", state.kw);
+      history.replaceState(null, "", "?" + p.toString());
+    }
+
+    function init() {
+      albums = [...new Set(DATA.map((d) => d.album))].sort();
+      cats = CATS.map((c) => c[0]);
+      $("album").innerHTML = `<option value="">All albums</option>` + albums.map((a) => `<option value="${a}">${a}</option>`).join("");
+      $("chips").innerHTML = CATS.map(([code]) => `<button class="chip" data-cat="${code}">${code}</button>`).join("");
+      document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => {
+        const c = chip.dataset.cat; state.cats.has(c) ? state.cats.delete(c) : state.cats.add(c);
+        syncUrl(); renderAll();
+      }));
+      if (!window.echarts) { document.getElementById("heat").textContent = "Chart library failed to load (CDN)."; return; }
+      heatChart = echarts.init($("heat"));
+      treeChart = echarts.init($("treemap"));
+      sankeyChart = echarts.init($("sankey"));
+      window.addEventListener("resize", () => { heatChart && heatChart.resize(); treeChart && treeChart.resize(); sankeyChart && sankeyChart.resize(); });
+    }
+
+    $("album").addEventListener("change", (e) => { state.album = e.target.value; syncUrl(); renderAll(); });
+    $("checked").addEventListener("change", (e) => { state.checked = e.target.value; syncUrl(); renderAll(); });
+    $("pctToggle").addEventListener("change", (e) => { state.pct = e.target.checked; renderAll(); });
+    $("minFlow").addEventListener("input", (e) => { state.minFlow = Number(e.target.value); renderSankey(filtered()); });
+    $("kw").addEventListener("input", (e) => { state.kw = e.target.value; syncUrl(); renderKwic(filtered()); });
+    $("reset").addEventListener("click", () => {
+      state.cats.clear(); state.album = ""; state.checked = ""; state.pct = false; state.minFlow = 1;
+      $("album").value = ""; $("checked").value = ""; $("pctToggle").checked = false; $("minFlow").value = 1;
+      syncUrl(); renderAll();
+    });
+    $("btnEn").addEventListener("click", () => { state.lang = "en"; $("btnEn").classList.add("active"); $("btnZh").classList.remove("active"); renderAll(); });
+    $("btnZh").addEventListener("click", () => { state.lang = "zh"; $("btnZh").classList.add("active"); $("btnEn").classList.remove("active"); renderAll(); });
+
+    function readUrl() {
+      const p = new URLSearchParams(location.search);
+      (p.get("category") || "").split(",").filter(Boolean).forEach((c) => state.cats.add(c));
+      state.album = p.get("album") || "";
+      state.checked = p.get("human_checked") || "";
+      state.kw = p.get("kw") || "love";
+      $("album").value = state.album;
+      $("checked").value = state.checked;
+      $("kw").value = state.kw;
+    }
+
+    fetch("data/corpus.json").then((r) => r.json()).then((rows) => {
+      DATA = rows; readUrl(); init(); renderAll();
+    });
+  </script>
+  <script src="nav.js?v=3"></script>
+</body>
+</html>

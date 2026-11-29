@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Best People in Life Are Free — 平行语料库</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --ink: #18181b;
+      --muted: #57534e;
+      --line: #e6e3dc;
+      --accent: #1e3a5f;
+      --accent-soft: rgba(30, 58, 95, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Inter", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 1. 居中导航栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      isolation: isolate;
+      background: rgba(250, 249, 246, 0.98);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      pointer-events: auto;
+    }
+
+    .nav-center {
+      position: relative;
+      z-index: 2;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+    }
+
+    .nav-center a {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      line-height: 1.2;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+      touch-action: manipulation;
+    }
+
+    .nav-center a::after {
+      position: absolute;
+      z-index: 2;
+      inset: -10px -6px -18px;
+      content: "";
+      pointer-events: auto;
+    }
+
+    .nav-center a:hover,
+    .nav-center a.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    /* 2. 顶部核心 Search Bar */
+    .search-header {
+      position: relative;
+      z-index: 30;
+      max-width: 780px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1.5px solid #d6d1c7;
+      border-radius: 14px;
+      padding: 6px 8px 6px 16px;
+      box-shadow: 0 8px 24px rgba(24, 24, 27, 0.05);
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 8px 28px rgba(30, 58, 95, 0.12);
+    }
+
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 10px;
+    }
+
+    .search-box select {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 13px;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+
+    .search-box button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-box button:hover {
+      opacity: 0.94;
+    }
+
+    .quick-chips {
+      position: relative;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 6px 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .quick-link {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      padding: 7px 13px;
+      cursor: pointer;
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .quick-link::after {
+      position: absolute;
+      z-index: 2;
+      inset: -9px -7px;
+      border-radius: inherit;
+      content: "";
+      background: rgba(255, 255, 255, .001);
+    }
+
+    .quick-link::before {
+      position: relative;
+      z-index: 1;
+      content: attr(data-label);
+      pointer-events: none;
+    }
+
+    .quick-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 3. 动态数量封面漂浮舞台 + 开屏标题入口 */
+    .stage {
+      position: relative;
+      min-height: 620px;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 56px 20px;
+    }
+
+    .floating-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .album-float {
+      position: absolute;
+      width: 96px;
+      aspect-ratio: 1 / 1;
+      border-radius: 11px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(24, 24, 27, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      background: #ece8df;
+      opacity: 0.95;
+      animation: floatSlow var(--dur, 9s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+
+    .album-float img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @keyframes floatSlow {
+      0% { transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)); }
+      100% { transform: translate3d(var(--dx, 8px), var(--dy, -14px), 0) rotate(calc(var(--rot, 0deg) + 4deg)); }
+    }
+
+    .intro-card {
+      position: relative;
+      z-index: 20;
+      text-align: center;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 36px 40px;
+      max-width: 600px;
+      box-shadow: 0 16px 40px rgba(24, 24, 27, 0.08);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .intro-card.entered {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .intro-card h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(28px, 4.2vw, 42px);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .intro-card .from-line {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--accent);
+      text-align: right;
+      padding-right: 12px;
+      margin-bottom: 12px;
+    }
+
+    .intro-card .zh-quote {
+      font-family: "Hannotate SC", "Xingkai SC", "STXingkai", "Kaiti SC", "STKaiti", "KaiTi", "FangSong", cursive, serif;
+      font-size: clamp(21px, 2.8vw, 26px);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      display: inline-block;
+      transform: skewX(-4deg);
+      margin-bottom: 16px;
+    }
+
+    .intro-card p.meta-desc {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-bottom: 22px;
+    }
+
+    .enter-btn {
+      position: relative;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .enter-btn:hover {
+      background: var(--accent);
+    }
+
+    .enter-btn > span {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .enter-btn::after {
+      position: absolute;
+      z-index: 3;
+      inset: -10px -12px -28px;
+      border-radius: inherit;
+      content: "";
+      background: rgba(255, 255, 255, .001);
+    }
+
+    .reopen-bar {
+      max-width: 960px;
+      margin: 0 auto 8px;
+      padding: 0 20px;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .reopen-bar.visible {
+      display: flex;
+    }
+
+    .reopen-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .reopen-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      .album-float { width: 64px; }
+      .search-box { flex-wrap: wrap; gap: 8px; }
+      .search-box select { margin-right: 0; }
+      .intro-card { padding: 24px 20px; }
+      .intro-card .from-line { padding-right: 4px; font-size: 14.5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .album-float { animation: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="nav.css?v=4" />
+</head>
+<body>
+  <nav class="topbar" aria-label="主导航">
+    <div class="nav-center">
+      <a href="index.html?v=11" class="active">Home</a>
+      <a href="explorer.html?v=11">Explorer</a>
+      <a href="visuals.html?v=11">Visuals</a>
+      <a href="codebook.html?v=11">Codebook</a>
+      <a href="report.html?v=11">Report</a>
+      <a href="ai-use.html?v=11">AI Use</a>
+    </div>
+  </nav>
+
+  <header class="search-header">
+    <form class="search-box" id="quickSearchForm" action="explorer.html" method="GET">
+      <select name="scope" aria-label="检索范围">
+        <option value="all">全部字段</option>
+        <option value="en">仅英文</option>
+        <option value="zh">中文/AI译文</option>
+        <option value="tags">标签与来源</option>
+      </select>
+      <input type="search" name="q" id="searchInput" placeholder="搜索英文词句、人工/GPT/DeepSeek译文或标签..." autocomplete="off" />
+      <button type="submit">检索语料</button>
+    </form>
+    <div class="quick-chips">
+      <span>Quick search:</span>
+      <a class="quick-link" data-label="love" aria-label="Search for love" href="explorer.html?q=love&amp;v=9" title="80 matching lines"></a>
+      <a class="quick-link" data-label="never" aria-label="Search for never" href="explorer.html?q=never&amp;v=9" title="23 matching lines"></a>
+      <a class="quick-link" data-label="honey" aria-label="Search for honey" href="explorer.html?q=honey&amp;v=9" title="16 matching lines"></a>
+      <a class="quick-link" data-label="wish" aria-label="Search for wish" href="explorer.html?q=wish&amp;v=9" title="15 matching lines"></a>
+      <a class="quick-link" data-label="Verified" aria-label="Show human-verified entries" href="explorer.html?human_checked=true&amp;v=9" title="102 verified lines"></a>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="专辑封面漂浮展示与开屏入口">
+    <div class="floating-layer" id="floatingAlbums"></div>
+
+    <div class="intro-card" id="introCard">
+      <h1>The Best People in Life Are Free</h1>
+      <div class="from-line">— from New Romantics</div>
+      <div class="zh-quote">生命中最美好的人都自由不羁</div>
+      <p class="meta-desc">494 条平行语料（英文 / 人工中文 / GPT / DeepSeek）</p>
+      <a class="enter-btn" id="enterCorpusBtn" href="explorer.html?v=11"><span>Explore the Corpus →</span></a>
+    </div>
+  </section>
+
+  <script>
+    const FLOATING_COVERS = [
+      { alt: "Cover 01", base: "covers/01", top: "5%", left: "5%", rot: "-6deg", dx: "9px", dy: "-13px", dur: "8.5s", delay: "0s" },
+      { alt: "Cover 02", base: "covers/02", top: "9%", left: "21%", rot: "5deg", dx: "-8px", dy: "-15px", dur: "9.4s", delay: "-1.2s" },
+      { alt: "Cover 03", base: "covers/03", top: "6%", left: "40%", rot: "-4deg", dx: "8px", dy: "11px", dur: "10.2s", delay: "-2.4s" },
+      { alt: "Cover 04", base: "covers/04", top: "9%", left: "60%", rot: "6deg", dx: "-10px", dy: "-12px", dur: "8.8s", delay: "-0.8s" },
+      { alt: "Cover 05", base: "covers/05", top: "6%", left: "80%", rot: "-7deg", dx: "-9px", dy: "13px", dur: "9.8s", delay: "-3.1s" },
+      { alt: "Cover 06", base: "covers/06", top: "36%", left: "4%", rot: "6deg", dx: "11px", dy: "-10px", dur: "10.5s", delay: "-1.7s" },
+      { alt: "Cover 07", base: "covers/07", top: "36%", left: "86%", rot: "-5deg", dx: "-10px", dy: "-14px", dur: "9.1s", delay: "-2.8s" },
+      { alt: "Cover 08", base: "covers/08", top: "62%", left: "6%", rot: "-5deg", dx: "8px", dy: "-11px", dur: "9.6s", delay: "-0.5s" },
+      { alt: "Cover 09", base: "covers/09", top: "62%", left: "85%", rot: "4deg", dx: "-8px", dy: "11px", dur: "10.8s", delay: "-2.1s" },
+      { alt: "Cover 10", base: "covers/10", top: "82%", left: "4%", rot: "-6deg", dx: "9px", dy: "-12px", dur: "8.7s", delay: "-1.4s" },
+      { alt: "Cover 11", base: "covers/11", top: "83%", left: "21%", rot: "5deg", dx: "-7px", dy: "10px", dur: "9.9s", delay: "-3.4s" },
+      { alt: "Cover 12", base: "covers/12", top: "84%", left: "38%", rot: "-4deg", dx: "8px", dy: "-13px", dur: "9.2s", delay: "-1.9s" },
+      { alt: "Cover 13", base: "covers/13", top: "83%", left: "55%", rot: "6deg", dx: "-9px", dy: "-10px", dur: "10.4s", delay: "-2.6s" },
+      { alt: "Cover 14", base: "covers/14", top: "82%", left: "72%", rot: "-5deg", dx: "7px", dy: "12px", dur: "8.9s", delay: "-0.9s" },
+      { alt: "Cover 15", base: "covers/15", top: "78%", left: "87%", rot: "4deg", dx: "-8px", dy: "-11px", dur: "9.7s", delay: "-2.2s" },
+      { alt: "Cover 16", base: "covers/16", top: "54%", left: "16%", rot: "-3deg", dx: "6px", dy: "-9px", dur: "10.1s", delay: "-1.6s" }
+    ];
+
+    const floatingLayer = document.getElementById("floatingAlbums");
+    const enterCorpusBtn = document.getElementById("enterCorpusBtn");
+
+    FLOATING_COVERS.forEach((item, index) => {
+      const el = document.createElement("div");
+      el.className = "album-float";
+      el.style.top = item.top;
+      el.style.left = item.left;
+      el.style.setProperty("--rot", item.rot);
+      el.style.setProperty("--dx", item.dx);
+      el.style.setProperty("--dy", item.dy);
+      el.style.setProperty("--dur", item.dur);
+      el.style.setProperty("--delay", item.delay);
+
+      const img = document.createElement("img");
+      img.alt = item.alt;
+      img.title = item.alt;
+
+      let step = 0;
+      const candidates = [`${item.base}.jpg`, `${item.base}.png`, `${item.base}.webp`];
+      const tryNext = () => {
+        if (step < candidates.length) {
+          img.src = candidates[step++];
+        } else {
+          const label = `#${String(index + 1).padStart(2, "0")}`;
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#ebe6dc"/><text x="100" y="108" fill="#57534e" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle">${label}</text></svg>`;
+          img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+      };
+
+      img.onerror = tryNext;
+      tryNext();
+      el.appendChild(img);
+      floatingLayer.appendChild(el);
+    });
+
+    const openCorpus = (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      window.location.assign("explorer.html?v=11");
+    };
+
+    enterCorpusBtn.addEventListener("pointerdown", openCorpus);
+    enterCorpusBtn.addEventListener("click", openCorpus);
+
+    const quickLinks = [...document.querySelectorAll(".quick-link")];
+    const quickRow = document.querySelector(".quick-chips");
+
+    document.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      let link = event.target.closest?.(".quick-link") || null;
+      if (!link) {
+        const rowRect = quickRow.getBoundingClientRect();
+        if (event.clientY >= rowRect.top - 8 && event.clientY <= rowRect.bottom + 8) {
+          link = quickLinks.find((candidate) => {
+            const rect = candidate.getBoundingClientRect();
+            return event.clientX >= rect.left - 10 && event.clientX <= rect.right + 10;
+          }) || null;
+        }
+      }
+
+      if (!link) return;
+      event.preventDefault();
+      window.location.assign(link.href);
+    }, true);
+
+  </script>
+  <script src="nav.js?v=3"></script>
+</body>
+</html>

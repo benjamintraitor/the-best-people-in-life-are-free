@@ -1,0 +1,116 @@
+/* Shared primary navigation. Keep this file last in <head>. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  min-height: 66px;
+  padding: 14px 20px;
+  border: 0;
+  border-bottom: 1px solid #e6e3dc;
+  background: rgba(250, 249, 246, .98);
+  box-shadow: none;
+  backdrop-filter: none;
+  pointer-events: auto;
+}
+
+.nav-center {
+  position: static;
+  z-index: auto;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px 6px;
+  width: min(720px, 100%);
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.nav-center a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: #57534e;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: color .2s ease, background .2s ease;
+}
+
+.nav-center a::after {
+  position: absolute;
+  z-index: 2;
+  inset: -8px -4px -16px;
+  content: "";
+  background: rgba(255, 255, 255, .001);
+  pointer-events: auto;
+}
+
+.nav-center a:hover,
+.nav-center a.active {
+  color: #1e3a5f;
+  background: rgba(30, 58, 95, .08);
+  font-weight: 650;
+}
+
+.topbar > .tools,
+.topbar > .lang {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 900px) {
+  .nav-center {
+    width: min(680px, 100%);
+    max-width: 680px;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    gap: 5px;
+    min-height: 0;
+    padding: 10px 12px;
+  }
+
+  .nav-center {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .nav-center a {
+    min-height: 34px;
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+
+  .topbar > .tools,
+  .topbar > .lang {
+    position: static;
+    margin: 0 auto;
+    transform: none;
+  }
+}

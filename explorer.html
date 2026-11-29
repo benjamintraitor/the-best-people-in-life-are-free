@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corpus Explorer — The Best People in Life Are Free</title>
+  <style>
+    :root {
+      --bg: #faf9f6; --surface: #ffffff; --ink: #18181b; --muted: #57534e;
+      --line: #e6e3dc; --accent: #1e3a5f; --accent-soft: rgba(30, 58, 95, 0.08);
+      --warn: #8a4b08; --ok: #166534;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Inter", sans-serif; }
+    .topbar { position: sticky; top: 0; z-index: 1000; isolation: isolate; pointer-events: auto; background: rgba(250,249,246,.98); border-bottom: 1px solid var(--line); padding: 12px 20px; }
+    .nav-center { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; }
+    .nav-center a { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; line-height: 1.2; text-decoration: none; color: var(--muted); font-size: 14px; padding: 6px 10px; border-radius: 8px; touch-action: manipulation; }
+    .nav-center a::after { position: absolute; z-index: 2; inset: -10px -6px -18px; content: ""; pointer-events: auto; }
+    .nav-center a:hover, .nav-center a.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+    .page-head h1 { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 30px; }
+    .page-head p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .lang button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+    .lang button.active { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .controls input[type=search] { flex: 1 1 260px; min-width: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; }
+    .controls select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; font-size: 13px; background: var(--bg); color: var(--ink); }
+    .controls button { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 12px; font-size: 13px; cursor: pointer; color: var(--ink); }
+    .controls button:hover { border-color: var(--accent); color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+    .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: var(--muted); }
+    .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .summary { color: var(--muted); font-size: 13px; margin: 6px 2px 10px; }
+    .table-wrap { overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+    table { border-collapse: collapse; width: 100%; min-width: 1060px; }
+    th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    th { position: sticky; top: 0; background: #f3f0e9; z-index: 5; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: var(--accent); }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(30,58,95,.05); }
+    .id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--accent); white-space: nowrap; }
+    .muted { color: var(--muted); }
+    .tag { display: inline-block; border-radius: 6px; padding: 1px 6px; font-size: 11px; background: var(--accent-soft); color: var(--accent); margin-right: 3px; }
+    .yes { color: var(--ok); font-weight: 600; }
+    .no { color: var(--warn); }
+    .pager { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .pager button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+    .pager button:disabled { opacity: .4; cursor: default; }
+    .detail { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    .detail h2 { font-size: 16px; margin-bottom: 8px; }
+    .detail .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .detail .box { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .detail .box .k { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .detail .box .v { font-size: 14px; line-height: 1.5; }
+  </style>
+  <link rel="stylesheet" href="nav.css?v=4" />
+</head>
+<body>
+  <nav class="topbar" aria-label="Main navigation">
+    <div class="nav-center">
+      <a href="index.html?v=11" data-nav="home">Home</a>
+      <a href="explorer.html?v=11" class="active" data-nav="explorer">Explorer</a>
+      <a href="visuals.html?v=11" data-nav="visuals">Visuals</a>
+      <a href="codebook.html?v=11" data-nav="codebook">Codebook</a>
+      <a href="report.html?v=11" data-nav="report">Report</a>
+      <a href="ai-use.html?v=11" data-nav="aiuse">AI Use</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div>
+        <h1 id="pageTitle">Corpus Explorer</h1>
+        <p id="pageSub">Search 494 lyric lines; filter by difficulty type, album, and check status.</p>
+      </div>
+      <div class="lang">
+        <button id="btnEn" class="active">EN</button>
+        <button id="btnZh">繁中</button>
+      </div>
+    </div>
+
+    <section class="controls">
+      <input id="q" type="search" placeholder="Search English, Chinese, GPT, DeepSeek, or labels…" autocomplete="off" />
+      <div class="chips" id="chips"></div>
+      <select id="album"><option value="">All albums</option></select>
+      <select id="checked">
+        <option value="">Any check status</option>
+        <option value="yes">Checked</option>
+        <option value="no">Not checked</option>
+      </select>
+      <button id="reset">Reset</button>
+      <button id="export">Export CSV</button>
+    </section>
+
+    <div class="summary" id="summary"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="pager" id="pager"></div>
+    <section class="detail" id="detail" hidden></section>
+  </main>
+
+  <script>
+    const LABELS = [
+      ["T1", "Cultural Reference", "文化指涉"],
+      ["T2", "Metaphor", "隱喻"],
+      ["T3", "Wordplay", "雙關"],
+      ["T4", "Poetic License", "詩歌特許"],
+      ["T5", "Rhythm & Sound", "音韻"],
+      ["T6", "Pragmatics & Stance", "語用與態度"],
+      ["T0", "Literal Baseline", "直譯基線"]
+    ];
+    const I18N = {
+      en: {
+        title: "Corpus Explorer",
+        sub: "Search 494 lyric lines; filter by difficulty type, album, and check status.",
+        search: "Search English, Chinese, GPT, DeepSeek, or labels…",
+        album: "All albums", anyCheck: "Any check status", checked: "Checked", notChecked: "Not checked",
+        reset: "Reset", export: "Export CSV", showing: "Showing", of: "of", entries: "entries",
+        prev: "Prev", next: "Next",
+        cols: ["Album", "Title", "English", "Human / Platform", "Source", "GPT", "DeepSeek", "Labels", "Checked"],
+        detail: "Entry detail"
+      },
+      zh: {
+        title: "語料檢索",
+        sub: "檢索 494 條歌詞行；依難點類型、專輯與核驗狀態篩選。",
+        search: "搜尋英文、中文、GPT、DeepSeek 或標籤…",
+        album: "全部專輯", anyCheck: "全部核驗狀態", checked: "已核驗", notChecked: "未核驗",
+        reset: "重設", export: "匯出 CSV", showing: "顯示", of: "共", entries: "條",
+        prev: "上一頁", next: "下一頁",
+        cols: ["專輯", "曲目", "英文", "人工／平台", "來源", "GPT", "DeepSeek", "標籤", "核驗"],
+        detail: "條目詳情"
+      }
+    };
+
+    let DATA = [];
+    let lang = "en";
+    const state = { q: "", cats: new Set(), album: "", checked: "", sortKey: "album", sortDir: "asc", page: 1, pageSize: 25 };
+
+    const $ = (id) => document.getElementById(id);
+    const labelName = (code) => {
+      const l = LABELS.find((x) => x[0] === code);
+      return l ? (lang === "zh" ? l[2] : l[1]) : code;
+    };
+
+    function init() {
+      $("album").innerHTML = `<option value="">${I18N[lang].album}</option>` +
+        [...new Set(DATA.map((d) => d.album))].sort().map((a) => `<option value="${a}">${a}</option>`).join("");
+      $("album").value = state.album;
+      $("checked").value = state.checked;
+      $("q").value = state.q;
+      $("chips").innerHTML = LABELS.map(([code]) =>
+        `<button class="chip" data-cat="${code}">${code} · ${labelName(code)}</button>`).join("");
+      document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => {
+        const c = chip.dataset.cat;
+        state.cats.has(c) ? state.cats.delete(c) : state.cats.add(c);
+        chip.classList.toggle("on");
+        state.page = 1; syncUrl(); render();
+      }));
+      render();
+    }
+
+    function render() {
+      const T = I18N[lang];
+      $("pageTitle").textContent = T.title;
+      $("pageSub").textContent = T.sub;
+      $("q").placeholder = T.search;
+      $("album").options[0].textContent = T.album;
+      $("checked").options[0].textContent = T.anyCheck;
+      $("checked").options[1].textContent = T.checked;
+      $("checked").options[2].textContent = T.notChecked;
+      $("reset").textContent = T.reset;
+      $("export").textContent = T.export;
+      $("btnEn").classList.toggle("active", lang === "en");
+      $("btnZh").classList.toggle("active", lang === "zh");
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.textContent = `${chip.dataset.cat} · ${labelName(chip.dataset.cat)}`;
+        chip.classList.toggle("on", state.cats.has(chip.dataset.cat));
+      });
+
+      const rows = filtered().sort((a, b) => cmp(a, b));
+      const total = rows.length;
+      const pages = Math.max(1, Math.ceil(total / state.pageSize));
+      if (state.page > pages) state.page = pages;
+      const start = (state.page - 1) * state.pageSize;
+      const pageRows = rows.slice(start, start + state.pageSize);
+
+      $("summary").textContent = `${T.showing} ${total ? start + 1 : 0}–${Math.min(start + pageRows.length, total)} ${T.of} ${total} ${T.entries}`;
+      $("thead").innerHTML = "<tr>" + T.cols.map((c, i) => {
+        const keys = ["album", "title", "source_text", "target_text", "cn_source", "gpt", "deepseek", "main_labels", "human_checked"];
+        const arrow = state.sortKey === keys[i] ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
+        return `<th data-key="${keys[i]}">${c}${arrow}</th>`;
+      }).join("") + "</tr>";
+      document.querySelectorAll("#thead th").forEach((th) => th.addEventListener("click", () => {
+        const k = th.dataset.key;
+        if (state.sortKey === k) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+        else { state.sortKey = k; state.sortDir = "asc"; }
+        render();
+      }));
+
+      $("tbody").innerHTML = pageRows.map((r) => `
+        <tr data-id="${r.id}">
+          <td>${r.album}</td>
+          <td>${esc(r.title)}</td>
+          <td>${esc(r.source_text)}</td>
+          <td>${esc(r.target_text)}</td>
+          <td class="muted">${esc(r.cn_source)}</td>
+          <td>${esc(r.gpt)}</td>
+          <td>${esc(r.deepseek)}</td>
+          <td>${(r.main_labels || "").split(",").filter(Boolean).map((c) => `<span class="tag">${c}</span>`).join("")}</td>
+          <td class="${r.human_checked ? "yes" : "no"}">${r.human_checked ? "✓" : "—"}</td>
+        </tr>`).join("");
+      document.querySelectorAll("#tbody tr").forEach((tr) => tr.addEventListener("click", () => showDetail(tr.dataset.id)));
+
+      $("pager").innerHTML = `
+        <button id="prev" ${state.page <= 1 ? "disabled" : ""}>${T.prev}</button>
+        <span>${state.page} / ${pages}</span>
+        <button id="next" ${state.page >= pages ? "disabled" : ""}>${T.next}</button>
+        <select id="psize">
+          ${[25, 50, 100].map((n) => `<option value="${n}" ${state.pageSize === n ? "selected" : ""}>${n} / page</option>`).join("")}
+        </select>`;
+      $("prev").onclick = () => { state.page--; render(); };
+      $("next").onclick = () => { state.page++; render(); };
+      $("psize").onchange = (e) => { state.pageSize = Number(e.target.value); state.page = 1; render(); };
+    }
+
+    function filtered() {
+      const q = state.q.trim().toLowerCase();
+      return DATA.filter((r) => {
+        if (state.album && r.album !== state.album) return false;
+        if (state.checked === "yes" && !r.human_checked) return false;
+        if (state.checked === "no" && r.human_checked) return false;
+        if (state.cats.size && ![...state.cats].some((c) => r.labels[c] === 1)) return false;
+        if (!q) return true;
+        const hay = [r.id, r.album, r.album_name, r.title, r.source_text, r.target_text, r.gpt, r.deepseek, r.labels_name, r.cn_source].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function cmp(a, b) {
+      const k = state.sortKey;
+      let va = a[k], vb = b[k];
+      if (typeof va === "boolean") { va = va ? 1 : 0; vb = vb ? 1 : 0; }
+      if (typeof va === "string") { va = va.toLowerCase(); vb = String(vb).toLowerCase(); }
+      if (va < vb) return state.sortDir === "asc" ? -1 : 1;
+      if (va > vb) return state.sortDir === "asc" ? 1 : -1;
+      return 0;
+    }
+
+    function showDetail(id) {
+      const r = DATA.find((x) => x.id === id);
+      if (!r) return;
+      const T = I18N[lang];
+      const box = (k, v) => `<div class="box"><div class="k">${k}</div><div class="v">${v || "—"}</div></div>`;
+      $("detail").hidden = false;
+      $("detail").innerHTML = `
+        <h2>${T.detail}</h2>
+        <div class="grid">
+          ${box("English", esc(r.source_text))}
+          ${box("Human / Platform", esc(r.target_text))}
+          ${box("GPT", esc(r.gpt))}
+          ${box("DeepSeek", esc(r.deepseek))}
+          ${box(lang === "zh" ? "上文" : "Previous line", esc((r.prev || []).join(" ")))}
+          ${box(lang === "zh" ? "下文" : "Next line", esc((r.next || []).join(" ")))}
+          ${box("Labels", (r.main_labels || "").split(",").filter(Boolean).map((c) => `${c} · ${labelName(c)}`).join("<br>"))}
+          ${box("Source", esc(r.source || r.cn_source))}
+        </div>`;
+      $("detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function syncUrl() {
+      const p = new URLSearchParams();
+      if (state.q) p.set("q", state.q);
+      if (state.cats.size) p.set("category", [...state.cats].join(","));
+      if (state.album) p.set("album", state.album);
+      if (state.checked) p.set("human_checked", state.checked);
+      history.replaceState(null, "", "?" + p.toString());
+    }
+
+    function exportCsv() {
+      const rows = filtered().sort((a, b) => cmp(a, b));
+      const head = ["id", "album", "title", "source_text", "target_text", "gpt", "deepseek", "main_labels", "labels", "cn_source", "human_checked"];
+      const lines = [head.join(",")].concat(rows.map((r) => head.map((k) => {
+        let v = k === "labels" ? Object.keys(r.labels).filter((x) => r.labels[x]).join(";") : r[k];
+        v = String(v == null ? "" : v).replace(/"/g, '""');
+        return `"${v}"`;
+      }).join(",")));
+      const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "corpus_filtered.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function readUrl() {
+      const p = new URLSearchParams(location.search);
+      state.q = p.get("q") || "";
+      state.album = p.get("album") || "";
+      state.checked = p.get("human_checked") || "";
+      (p.get("category") || "").split(",").filter(Boolean).forEach((c) => state.cats.add(c));
+      $("q").value = state.q;
+      $("album").value = state.album;
+      $("checked").value = state.checked;
+    }
+
+    $("q").addEventListener("input", (e) => { state.q = e.target.value; state.page = 1; syncUrl(); render(); });
+    $("album").addEventListener("change", (e) => { state.album = e.target.value; state.page = 1; syncUrl(); render(); });
+    $("checked").addEventListener("change", (e) => { state.checked = e.target.value; state.page = 1; syncUrl(); render(); });
+    $("reset").addEventListener("click", () => {
+      state.q = ""; state.cats.clear(); state.album = ""; state.checked = ""; state.page = 1;
+      $("q").value = ""; $("album").value = ""; $("checked").value = "";
+      syncUrl(); render();
+    });
+    $("export").addEventListener("click", exportCsv);
+    $("btnEn").addEventListener("click", () => { lang = "en"; render(); });
+    $("btnZh").addEventListener("click", () => { lang = "zh"; render(); });
+
+    fetch("data/corpus.json").then((r) => r.json()).then((rows) => {
+      DATA = rows;
+      readUrl();
+      init();
+      render();
+    });
+  </script>
+  <script src="nav.js?v=3"></script>
+</body>
+</html>
